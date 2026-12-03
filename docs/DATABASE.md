@@ -244,3 +244,9 @@ os fatores de todos os setores em ataques em área, a comparação da resistênc
 após DI e o arredondamento com 0,5 para cima. Veja [Setores](SECTORS.md) para
 o contrato atualizado e os pontos de integração. O esquema v1 permanece igual;
 as observações de pendência anteriores sobre essas quatro regras são históricas.
+
+## Implementação v2 — commit 007
+
+O esquema v1 permanece como base e a migração aditiva 002 cria os seis
+relacionamentos de técnicas, características e naturezas. O dicionário atual
+e as limitações das fontes estão em [JUTSUS.md](JUTSUS.md).

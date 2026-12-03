@@ -66,7 +66,7 @@ def test_initialization_is_non_destructive(tmp_path):
         connection.commit()
     with closing(connect_database(path)) as connection:
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
         assert not initialize_database(connection, SQL_DIR)
         assert get_character(connection, "test_a")["agility"] == 120
         assert connection.execute("SELECT count(*) FROM armor_categories").fetchone()[0] == 3
@@ -84,6 +84,10 @@ def test_unknown_database_is_preserved():
 def test_failed_initialization_rolls_back(tmp_path):
     (tmp_path / "schema.sql").write_text(
         (SQL_DIR / "schema.sql").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    (tmp_path / "migrations").mkdir()
+    (tmp_path / "migrations" / "002_jutsus.sql").write_bytes(
+        (SQL_DIR / "migrations" / "002_jutsus.sql").read_bytes()
     )
     (tmp_path / "seed.sql").write_text("INSERT INTO missing_table VALUES (1);", encoding="utf-8")
     with closing(connect_database(":memory:")) as connection:

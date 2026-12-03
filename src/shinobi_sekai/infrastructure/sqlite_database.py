@@ -3,11 +3,16 @@
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 1
-REQUIRED_TABLES = frozenset({
+SCHEMA_VERSION = 2
+V1_TABLES = frozenset({
     "characters", "items", "weapon_modes", "character_items", "sectors",
     "armor_profiles", "armor_slot_sectors", "armor_categories",
 })
+
+REQUIRED_TABLES = V1_TABLES | {
+    "elements", "traits", "jutsus", "character_jutsus", "character_traits",
+    "character_elements",
+}
 
 
 def connect_database(path: str | Path) -> sqlite3.Connection:
@@ -50,9 +55,9 @@ def _tables(connection: sqlite3.Connection) -> set[str]:
     )}
 
 
-def validate_database(connection: sqlite3.Connection) -> None:
+def _validate_tables(connection: sqlite3.Connection, required: frozenset[str]) -> None:
     """Valida integridade física, referencial e faixas defensivas."""
-    missing = REQUIRED_TABLES - _tables(connection)
+    missing = required - _tables(connection)
     if missing:
         raise ValueError(f"Tabelas ausentes: {', '.join(sorted(missing))}")
     if connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
@@ -64,12 +69,15 @@ def validate_database(connection: sqlite3.Connection) -> None:
     validate_armor_categories(connection)
 
 
-def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> bool:
-    """Cria schema v1 em banco vazio; valida e preserva um banco já inicializado.
+def validate_database(connection: sqlite3.Connection) -> None:
+    """Valida esquema atual e integridade referencial."""
+    if connection.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+        raise ValueError("Versão do banco incompatível; execute init_database.py.")
+    _validate_tables(connection, REQUIRED_TABLES)
 
-    Retorna True se criado; False se já existia. Nunca recria tabelas ou seed.
-    O chamador deve fornecer uma conexão sem transação aberta.
-    """
+
+def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> bool:
+    """Cria banco v2 ou migra v1 sem apagar dados; True apenas na criação."""
     if connection.in_transaction:
         raise ValueError("Inicialização exige conexão sem transação aberta.")
     if connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
@@ -80,16 +88,24 @@ def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> 
     if version == SCHEMA_VERSION:
         validate_database(connection)
         return False
-    if version != 0 or _tables(connection):
+    if version not in (0, 1) or (version == 0 and _tables(connection)):
         raise ValueError("Banco existente com esquema desconhecido; nenhuma alteração realizada.")
-    schema = (sql_directory / "schema.sql").read_text(encoding="utf-8")
-    seed = (sql_directory / "seed.sql").read_text(encoding="utf-8")
+    if version == 1:
+        _validate_tables(connection, V1_TABLES)
+    migration = (sql_directory / "migrations" / "002_jutsus.sql").read_text(encoding="utf-8")
+    scripts = [migration]
+    if version == 0:
+        scripts = [
+            (sql_directory / "schema.sql").read_text(encoding="utf-8"),
+            (sql_directory / "seed.sql").read_text(encoding="utf-8"),
+            migration,
+        ]
     try:
-        connection.executescript(f"BEGIN IMMEDIATE;\n{schema}\n{seed}\n")
-        validate_database(connection)
+        connection.executescript("BEGIN IMMEDIATE;\n" + "\n".join(scripts))
         connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        validate_database(connection)
         connection.commit()
     except BaseException:
         connection.rollback()
         raise
-    return True
+    return version == 0

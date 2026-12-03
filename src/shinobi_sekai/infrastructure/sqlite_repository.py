@@ -11,6 +11,7 @@ from shinobi_sekai.domain.equipment import (
     Item,
     WeaponMode,
 )
+from shinobi_sekai.domain.jutsu import CharacterAbilities, Element, Jutsu, Trait
 from shinobi_sekai.domain.sector import (
     SectorProfile,
     validate_sector_profiles,
@@ -118,3 +119,34 @@ def load_sector_profiles(connection: sqlite3.Connection) -> tuple[SectorProfile,
     ).fetchall()
     validate_slot_mapping({row["sector_id"]: row["equipment_slot"] for row in mapping})
     return profiles
+
+
+def load_character_abilities(
+    connection: sqlite3.Connection, character_id: str
+) -> CharacterAbilities | None:
+    """Carrega técnicas, características e naturezas sem executar regras."""
+    if get_character(connection, character_id) is None:
+        return None
+    rows = connection.execute(
+        """SELECT j.* FROM jutsus j JOIN character_jutsus cj ON cj.jutsu_id=j.id
+           WHERE cj.character_id=? ORDER BY j.id""", (character_id,),
+    ).fetchall()
+    jutsus = []
+    for row in rows:
+        data = dict(row)
+        for key in ("variable_cost", "area_tag", "concentration"):
+            data[key] = bool(data[key])
+        jutsus.append(Jutsu.model_validate(data))
+    traits = connection.execute(
+        """SELECT t.* FROM traits t JOIN character_traits ct ON ct.trait_id=t.id
+           WHERE ct.character_id=? ORDER BY t.id""", (character_id,),
+    ).fetchall()
+    elements = connection.execute(
+        """SELECT e.* FROM elements e JOIN character_elements ce ON ce.element_id=e.id
+           WHERE ce.character_id=? ORDER BY e.id""", (character_id,),
+    ).fetchall()
+    return CharacterAbilities(
+        character_id=character_id, jutsus=tuple(jutsus),
+        traits=tuple(Trait.model_validate(dict(row)) for row in traits),
+        elements=tuple(Element.model_validate(dict(row)) for row in elements),
+    )

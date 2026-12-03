@@ -16,8 +16,12 @@ def main() -> None:
     path = args.db.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect_database(path)) as connection:
+        previous = connection.execute("PRAGMA user_version").fetchone()[0]
         created = initialize_database(connection, ROOT / "database")
-    print(f"{'Banco criado' if created else 'Banco existente validado'}: {path}")
+    message = "Banco criado" if created else (
+        "Banco migrado para v2" if previous == 1 else "Banco existente validado"
+    )
+    print(f"{message}: {path}")
 
 
 if __name__ == "__main__":

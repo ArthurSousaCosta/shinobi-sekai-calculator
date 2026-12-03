@@ -6,10 +6,12 @@ necessárias para resolver confrontos entre os dois.
 
 ## Estado atual
 
-Fundação do projeto, SQLite v1, modelos de personagem e equipamentos,
+Fundação do projeto, SQLite v2, modelos de personagem e equipamentos,
 regras isoladas de armaduras, setores corporais e cadastro SQL manual disponíveis.
 O commit 006 revisado inclui arredondamento oficial, dano em área com fatores
 setoriais e atualização conjunta dos PVs gerais e setoriais após a DI.
+O commit 007 inclui catálogo de técnicas, características e naturezas, com
+Raikou Kenka unificado e cinco técnicas verificadas no catálogo oficial.
 O motor de combate completo e a interface ainda não foram implementados.
 
 ## Ambiente de desenvolvimento
@@ -38,7 +40,7 @@ python scripts/init_database.py
 ```
 
 O arquivo `database/shinobi_sekai.db` será criado e ignorado pelo Git. Uma nova
-execução valida o banco existente sem apagar nem reinserir dados. Consulte
+execução migra v1 para v2 ou valida v2 sem apagar dados. Consulte
 [SQLite](docs/SQLITE.md) para detalhes de administração e validação.
 
 ## Personagens
@@ -53,11 +55,13 @@ python scripts/show_equipment.py --id takeshi
 python scripts/show_equipment.py --id sasame
 python scripts/show_sectors.py --id takeshi
 python scripts/show_sectors.py --id sasame
+python scripts/show_jutsus.py --id takeshi
+python scripts/show_jutsus.py --id sasame
 ```
 
 A carga preserva fichas e inventários existentes e atualiza os campos oficiais
-dos itens e modos revisados. Veja [Personagens](docs/CHARACTERS.md)
-e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo. Veja também [Setores](docs/SECTORS.md).
+dos itens, modos e técnicas verificadas; consolida os IDs provisórios de Raikou Kenka. Veja [Personagens](docs/CHARACTERS.md)
+e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo. Veja também [Setores](docs/SECTORS.md) e [Jutsus](docs/JUTSUS.md).
 
 ## Decisões do MVP
 
