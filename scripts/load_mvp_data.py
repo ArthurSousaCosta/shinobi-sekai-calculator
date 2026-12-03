@@ -15,7 +15,7 @@ from shinobi_sekai.infrastructure.sqlite_repository import (
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILES = (
     "characters.sql", "equipment_catalog.sql", "inventory.sql", "sectors.sql", "jutsus.sql",
-    "effects.sql", "statuses.sql",
+    "effects.sql", "statuses.sql", "block_profiles.sql",
 )
 
 

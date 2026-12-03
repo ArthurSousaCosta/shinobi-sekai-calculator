@@ -269,3 +269,13 @@ parâmetros periódicos e recuperação) e `sector_debuffs` (FK de setor, limiar
 efeito, eventual FK de status, duração e recuperação). A carga manual registra
 13 status e 36 pares setor/faixa. Condições ativas permanecem em memória.
 Veja [Status e debuffs](STATUSES.md) para contratos, hipóteses e pendências.
+
+
+## Revisão do commit 011 — SQLite v5
+
+`block_profiles` associa um perfil de bloqueio a `items.id` (PK/FK), com
+`defense_bonus` positivo, `pa_cost` não negativo (custo final de bloqueio),
+`area_allowed` booleano e `source_url` opcional. Armaduras não admitem esse
+perfil. Ausência de perfil impede bloqueio com o item; não inferir BD a partir
+do BA em `weapon_modes`. Apenas um equipamento de bloqueio por ação. A carga
+manual cadastra os três escudos oficiais e preserva edições existentes.

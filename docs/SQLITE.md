@@ -1,4 +1,4 @@
-# SQLite — implementação v4 (commit 009)
+# SQLite — implementação v5 (commit 011 revisado)
 
 Baseado no [modelo aprovado](DATABASE.md). Os oito esquemas iniciais estão em
 `database/schema.sql`. Não há importação automática.
@@ -33,7 +33,9 @@ O commit 007 aplica a migração aditiva `database/migrations/002_jutsus.sql`
 ao executar o inicializador com um banco v1. O commit 008 adiciona
 `database/migrations/003_effects.sql`: bancos novos recebem v1/v2/v3 em uma
 transação; a migração `004_statuses.sql` adiciona status e debuffs. Bancos v1/v2/v3
-são migrados para v4 e bancos v4 apenas validados. Faça backup.
+recebem as migrações necessárias. A migração `005_block_profiles.sql` acrescenta
+BD ativo independente do BA; bancos v1 a v4 migram para v5, v5 é validado.
+Execute a carga explícita para inserir os três perfis de escudo. Faça backup.
 Consulte [Jutsus](JUTSUS.md), [Efeitos](EFFECTS.md) e [Status](STATUSES.md).
 Não apagar um banco com dados manuais sem backup e scripts que permitam restaurá-lo.
 
@@ -47,7 +49,7 @@ No editor SQL, fora de uma transação, confira:
 ```sql
 PRAGMA foreign_keys = ON;
 PRAGMA foreign_keys; -- deve retornar 1
-PRAGMA user_version; -- deve retornar 4
+PRAGMA user_version; -- deve retornar 5
 PRAGMA integrity_check; -- deve retornar ok
 PRAGMA foreign_key_check; -- deve retornar zero linhas
 SELECT * FROM armor_categories ORDER BY min_bd;

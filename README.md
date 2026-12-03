@@ -6,7 +6,7 @@ necessárias para resolver confrontos entre os dois.
 
 ## Estado atual
 
-Fundação do projeto, SQLite v4, modelos de personagem e equipamentos,
+Fundação do projeto, SQLite v5, modelos de personagem e equipamentos,
 regras isoladas de armaduras, setores corporais e cadastro SQL manual disponíveis.
 O commit 006 revisado inclui arredondamento oficial, dano em área com fatores
 setoriais e atualização conjunta dos PVs gerais e setoriais após a DI.
@@ -42,7 +42,7 @@ python scripts/init_database.py
 ```
 
 O arquivo `database/shinobi_sekai.db` será criado e ignorado pelo Git. Uma nova
-execução migra v1/v2/v3 para v4 ou valida v4 sem apagar dados. Consulte
+execução migra v1/v2/v3/v4 para v5 ou valida v5 sem apagar dados. Consulte
 [SQLite](docs/SQLITE.md) para detalhes de administração e validação.
 
 ## Personagens
@@ -86,3 +86,11 @@ alternância e fechamento de Sufocamento antes da Exaustão. Consulte
 O domínio `attack.py` combina ficha, arma, técnica, efeitos ativos e status.
 O resultado é parcial: anterior às interações elementais, precisão setorial e FD.
 Veja [Geração de FA](docs/ATTACK.md) para exemplos e limites.
+
+## Geração de FD (commit 011)
+
+O domínio `defense.py` gera esquiva, bloqueio, DI e defesa de Genjutsu,
+com memória de cálculo e rastreamento de bônus já contabilizados.
+A revisão 011 separa BD de BA no catálogo `block_profiles`; após migrar,
+execute `python scripts/load_mvp_data.py` para cadastrar os escudos.
+Consulte [Geração de FD](docs/DEFENSE.md) para exemplos, hipóteses e limites.

@@ -8,6 +8,7 @@ from shinobi_sekai.domain.effect import Condition, Effect
 from shinobi_sekai.domain.equipment import (
     ArmorCategory,
     ArmorProfile,
+    BlockProfile,
     EquipmentState,
     InventoryItem,
     Item,
@@ -70,9 +71,12 @@ def load_equipment_state(
         """
         SELECT ci.id AS inventory_id, ci.character_id, ci.quantity,
                ci.is_equipped, ci.is_destroyed, i.*, ap.defense_bonus,
-               ap.equipment_slot, ap.armor_class, ap.description AS armor_description
+               ap.equipment_slot, ap.armor_class, ap.description AS armor_description,
+               bp.defense_bonus AS block_bd, bp.pa_cost AS block_pa,
+               bp.area_allowed AS block_area, bp.source_url AS block_source
         FROM character_items ci JOIN items i ON i.id = ci.item_id
         LEFT JOIN armor_profiles ap ON ap.item_id = i.id
+        LEFT JOIN block_profiles bp ON bp.item_id = i.id
         WHERE ci.character_id = ? ORDER BY ci.id
         """, (character_id,),
     ).fetchall()
@@ -98,11 +102,15 @@ def load_equipment_state(
                 equipment_slot=row["equipment_slot"], armor_class=row["armor_class"],
                 description=row["armor_description"],
             )
+        block = None if row["block_bd"] is None else BlockProfile(
+            item_id=item.id, defense_bonus=row["block_bd"], pa_cost=row["block_pa"],
+            area_allowed=bool(row["block_area"]), source_url=row["block_source"],
+        )
         inventory.append(InventoryItem(
             id=row["inventory_id"], character_id=character_id, item=item,
             quantity=row["quantity"], is_equipped=bool(row["is_equipped"]),
             is_destroyed=bool(row["is_destroyed"]), armor=profile,
-            weapon_modes=tuple(modes_by_item.get(item.id, [])),
+            weapon_modes=tuple(modes_by_item.get(item.id, [])), block_profile=block,
         ))
     return EquipmentState(character_id=character_id, items=tuple(inventory))
 

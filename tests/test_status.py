@@ -312,7 +312,7 @@ def test_v3_migration_preserves_effects():
         create_v3(db)
         effects = [tuple(r) for r in db.execute("SELECT * FROM effects ORDER BY id")]
         assert not initialize_database(db, SQL_DIR)
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 5
         assert effects == [tuple(r) for r in db.execute("SELECT * FROM effects ORDER BY id")]
         assert load_character(db, "takeshi").agility == 120
         load(db)
@@ -323,6 +323,9 @@ def test_v3_migration_preserves_effects():
 def test_migration_rolls_back(tmp_path):
     migrations = tmp_path / "migrations"
     migrations.mkdir()
+    (migrations / "005_block_profiles.sql").write_bytes(
+        (SQL_DIR / "migrations" / "005_block_profiles.sql").read_bytes()
+    )
     migration = (SQL_DIR / "migrations" / "004_statuses.sql").read_text(encoding="utf-8")
     (migrations / "004_statuses.sql").write_text(migration + "\nINVALID SQL;", encoding="utf-8")
     with closing(connect_database(":memory:")) as db:

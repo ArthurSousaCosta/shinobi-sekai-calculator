@@ -63,6 +63,16 @@ class WeaponMode(EquipmentModel):
         return value
 
 
+class BlockProfile(EquipmentModel):
+    """BD e custo do bloqueio, independentes dos modos de ataque."""
+
+    item_id: str
+    defense_bonus: PositiveInt
+    pa_cost: Annotated[float, Field(ge=0, allow_inf_nan=False, lt=1e100)]
+    area_allowed: bool
+    source_url: str | None = None
+
+
 class ArmorProfile(EquipmentModel):
     item_id: str
     defense_bonus: NonNegativeInt
@@ -94,6 +104,7 @@ class InventoryItem(EquipmentModel):
     is_destroyed: bool = False
     armor: ArmorProfile | None = None
     weapon_modes: tuple[WeaponMode, ...] = ()
+    block_profile: BlockProfile | None = None
 
     @model_validator(mode="after")
     def validate_profiles(self) -> Self:
@@ -102,6 +113,10 @@ class InventoryItem(EquipmentModel):
                 raise ValueError("Armadura exige perfil correspondente e quantidade 1.")
         elif self.armor is not None:
             raise ValueError("Perfil de armadura em item de outra categoria.")
+        if self.block_profile is not None and (
+            self.item.category == "armor" or self.block_profile.item_id != self.item.id
+        ):
+            raise ValueError("Perfil de bloqueio incompatível com o item.")
         if self.weapon_modes and self.item.category != "weapon":
             raise ValueError("Modos de ataque exigem uma arma.")
         if any(mode.item_id != self.item.id for mode in self.weapon_modes):

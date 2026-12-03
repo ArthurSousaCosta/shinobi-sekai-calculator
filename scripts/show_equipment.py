@@ -35,6 +35,11 @@ def main() -> None:
         print(f"{entry.quantity}x {entry.item.name} ({status}; {equipped})")
         for mode in entry.weapon_modes:
             print(f"  {mode.name}: {mode.base_attribute}, BA {mode.attack_bonus:+d}")
+        if entry.block_profile is not None:
+            profile = entry.block_profile
+            print(f"  Bloqueio: BD +{profile.defense_bonus}, {profile.pa_cost:g} PA")
+        elif entry.item.category == "weapon":
+            print("  Bloqueio: indisponível (sem BD cadastrado).")
         if entry.item.category == "weapon" and not entry.weapon_modes:
             print("  Fórmula especial ainda não modelada.")
 
