@@ -3,7 +3,7 @@
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 V1_TABLES = frozenset({
     "characters", "items", "weapon_modes", "character_items", "sectors",
     "armor_profiles", "armor_slot_sectors", "armor_categories",
@@ -17,7 +17,8 @@ V2_TABLES = V1_TABLES | {
 
 V3_TABLES = V2_TABLES | {"effects", "conditions"}
 V4_TABLES = V3_TABLES | {"statuses", "sector_debuffs"}
-REQUIRED_TABLES = V4_TABLES | {"block_profiles"}
+V5_TABLES = V4_TABLES | {"block_profiles"}
+REQUIRED_TABLES = V5_TABLES | {"elemental_interactions"}
 
 
 def connect_database(path: str | Path) -> sqlite3.Connection:
@@ -82,7 +83,7 @@ def validate_database(connection: sqlite3.Connection) -> None:
 
 
 def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> bool:
-    """Cria banco v5 ou migra v1/v2/v3/v4 sem apagar dados; True apenas na criação."""
+    """Cria banco v6 ou migra v1/v2/v3/v4/v5 sem apagar dados; True apenas na criação."""
     if connection.in_transaction:
         raise ValueError("Inicialização exige conexão sem transação aberta.")
     if connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
@@ -93,10 +94,10 @@ def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> 
     if version == SCHEMA_VERSION:
         validate_database(connection)
         return False
-    if version not in (0, 1, 2, 3, 4) or (version == 0 and _tables(connection)):
+    if version not in (0, 1, 2, 3, 4, 5) or (version == 0 and _tables(connection)):
         raise ValueError("Banco existente com esquema desconhecido; nenhuma alteração realizada.")
-    if version in (1, 2, 3, 4):
-        versions = {1: V1_TABLES, 2: V2_TABLES, 3: V3_TABLES, 4: V4_TABLES}
+    if version in (1, 2, 3, 4, 5):
+        versions = {1: V1_TABLES, 2: V2_TABLES, 3: V3_TABLES, 4: V4_TABLES, 5: V5_TABLES}
         _validate_tables(connection, versions[version])
     scripts = []
     if version == 0:
@@ -116,8 +117,14 @@ def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> 
         scripts.append(
             (sql_directory / "migrations" / "004_statuses.sql").read_text(encoding="utf-8")
         )
+    if version < 5:
+        scripts.append(
+            (sql_directory / "migrations" / "005_block_profiles.sql").read_text(encoding="utf-8")
+        )
     scripts.append(
-        (sql_directory / "migrations" / "005_block_profiles.sql").read_text(encoding="utf-8")
+        (sql_directory / "migrations" / "006_elemental_interactions.sql").read_text(
+            encoding="utf-8"
+        )
     )
     try:
         connection.executescript("BEGIN IMMEDIATE;\n" + "\n".join(scripts))

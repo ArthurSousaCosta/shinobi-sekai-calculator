@@ -55,7 +55,7 @@ def test_migration_preserves_v1_records(tmp_path):
         rows = connection.execute("SELECT * FROM character_items ORDER BY id")
         old = [tuple(row) for row in rows]
         assert not initialize_database(connection, SQL_DIR)
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 5
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 6
         assert connection.execute(
             "SELECT agility FROM characters WHERE id='takeshi'"
         ).fetchone()[0] == 120
@@ -72,6 +72,9 @@ def test_migration_failure_rolls_back(tmp_path):
     (tmp_path / "migrations").mkdir()
     (tmp_path / "migrations" / "005_block_profiles.sql").write_bytes(
         (SQL_DIR / "migrations" / "005_block_profiles.sql").read_bytes()
+    )
+    (tmp_path / "migrations" / "006_elemental_interactions.sql").write_bytes(
+        (SQL_DIR / "migrations" / "006_elemental_interactions.sql").read_bytes()
     )
     (tmp_path / "migrations" / "004_statuses.sql").write_bytes(
         (SQL_DIR / "migrations" / "004_statuses.sql").read_bytes()

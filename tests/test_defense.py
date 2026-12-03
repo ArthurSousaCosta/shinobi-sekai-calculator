@@ -302,13 +302,14 @@ def test_hiraishin_heavy_includes_dodge(db):
     assert result.armor_category == "heavy" and result.pa_cost == 2
 
 
-def test_migrate_v4_to_v5(db):
+def test_migrate_v4_to_current(db):
+    db.execute("DROP TABLE elemental_interactions")
     db.execute("DROP TABLE block_profiles")
     db.execute("PRAGMA user_version=4")
     db.commit()
     previous = [tuple(r) for r in db.execute("SELECT * FROM character_items ORDER BY id")]
     assert not initialize_database(db, SQL)
-    assert db.execute("PRAGMA user_version").fetchone()[0] == 5
+    assert db.execute("PRAGMA user_version").fetchone()[0] == 6
     assert previous == [tuple(r) for r in db.execute("SELECT * FROM character_items ORDER BY id")]
     assert not initialize_database(db, SQL)
 

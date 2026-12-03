@@ -1,4 +1,4 @@
-# SQLite — implementação v5 (commit 011 revisado)
+# SQLite — implementação v6 (commit 012)
 
 Baseado no [modelo aprovado](DATABASE.md). Os oito esquemas iniciais estão em
 `database/schema.sql`. Não há importação automática.
@@ -34,8 +34,10 @@ ao executar o inicializador com um banco v1. O commit 008 adiciona
 `database/migrations/003_effects.sql`: bancos novos recebem v1/v2/v3 em uma
 transação; a migração `004_statuses.sql` adiciona status e debuffs. Bancos v1/v2/v3
 recebem as migrações necessárias. A migração `005_block_profiles.sql` acrescenta
-BD ativo independente do BA; bancos v1 a v4 migram para v5, v5 é validado.
-Execute a carga explícita para inserir os três perfis de escudo. Faça backup.
+BD ativo independente do BA. A migração `006_elemental_interactions.sql`
+acrescenta o catálogo de vantagens direcionais. Bancos v1 a v5 migram para v6;
+v6 é validado sem apagar registros. Execute a carga explícita para inserir os
+três perfis de escudo e as cinco relações elementais. Faça backup.
 Consulte [Jutsus](JUTSUS.md), [Efeitos](EFFECTS.md) e [Status](STATUSES.md).
 Não apagar um banco com dados manuais sem backup e scripts que permitam restaurá-lo.
 
@@ -49,7 +51,7 @@ No editor SQL, fora de uma transação, confira:
 ```sql
 PRAGMA foreign_keys = ON;
 PRAGMA foreign_keys; -- deve retornar 1
-PRAGMA user_version; -- deve retornar 5
+PRAGMA user_version; -- deve retornar 6
 PRAGMA integrity_check; -- deve retornar ok
 PRAGMA foreign_key_check; -- deve retornar zero linhas
 SELECT * FROM armor_categories ORDER BY min_bd;
@@ -104,3 +106,5 @@ vazia. A consulta retorna dados da arma possuída e do modo (inclusive itens
 quebrados ou não equipados); não declara a ação legal. Use `load_character` ou `list_characters` para obter modelos validados, conforme
 [Personagens](CHARACTERS.md). As validações de ações e combate serão implementadas
 em commits posteriores.
+
+Consulte [Interações elementais](ELEMENTAL.md) para o cadastro v6.

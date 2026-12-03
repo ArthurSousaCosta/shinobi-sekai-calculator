@@ -6,7 +6,7 @@ necessárias para resolver confrontos entre os dois.
 
 ## Estado atual
 
-Fundação do projeto, SQLite v5, modelos de personagem e equipamentos,
+Fundação do projeto, SQLite v6, modelos de personagem e equipamentos,
 regras isoladas de armaduras, setores corporais e cadastro SQL manual disponíveis.
 O commit 006 revisado inclui arredondamento oficial, dano em área com fatores
 setoriais e atualização conjunta dos PVs gerais e setoriais após a DI.
@@ -42,7 +42,7 @@ python scripts/init_database.py
 ```
 
 O arquivo `database/shinobi_sekai.db` será criado e ignorado pelo Git. Uma nova
-execução migra v1/v2/v3/v4 para v5 ou valida v5 sem apagar dados. Consulte
+execução migra v1/v2/v3/v4/v5 para v6 ou valida v6 sem apagar dados. Consulte
 [SQLite](docs/SQLITE.md) para detalhes de administração e validação.
 
 ## Personagens
@@ -94,3 +94,12 @@ com memória de cálculo e rastreamento de bônus já contabilizados.
 A revisão 011 separa BD de BA no catálogo `block_profiles`; após migrar,
 execute `python scripts/load_mvp_data.py` para cadastrar os escudos.
 Consulte [Geração de FD](docs/DEFENSE.md) para exemplos, hipóteses e limites.
+
+## Interações elementais (commit 012)
+
+O domínio `elemental.py` ajusta duas forças já geradas segundo a vantagem
+oficial (PA original da técnica favorecida × 3, sem modificadores de custo). A migração v6 cria
+`elemental_interactions`; execute a carga explícita para cadastrar o ciclo.
+Veja [Interações elementais](docs/ELEMENTAL.md) para API, exemplos, terminal e
+pendências. A imbuição não transfere natureza elemental ao ataque. O resolvedor
+ainda precisa determinar se as técnicas colidem.

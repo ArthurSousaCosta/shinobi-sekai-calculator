@@ -5,6 +5,7 @@ import sqlite3
 
 from shinobi_sekai.domain.character import Character
 from shinobi_sekai.domain.effect import Condition, Effect
+from shinobi_sekai.domain.elemental import ElementalCatalog, ElementalRule
 from shinobi_sekai.domain.equipment import (
     ArmorCategory,
     ArmorProfile,
@@ -187,3 +188,11 @@ def load_status_catalog(connection: sqlite3.Connection) -> StatusCatalog:
         "SELECT * FROM sector_debuffs ORDER BY sector_id, threshold_percent"
     ))
     return StatusCatalog(statuses, debuffs)
+
+
+def load_elemental_catalog(connection: sqlite3.Connection) -> ElementalCatalog:
+    """Carrega e valida as cinco relações direcionais do MVP."""
+    rows = connection.execute(
+        "SELECT * FROM elemental_interactions ORDER BY stronger_element_id, weaker_element_id"
+    )
+    return ElementalCatalog(tuple(ElementalRule(**dict(row)) for row in rows))
