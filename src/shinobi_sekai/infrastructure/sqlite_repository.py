@@ -2,6 +2,8 @@
 
 import sqlite3
 
+from shinobi_sekai.domain.character import Character
+
 
 def get_character(connection: sqlite3.Connection, character_id: str) -> sqlite3.Row | None:
     return connection.execute(
@@ -27,3 +29,15 @@ def list_character_weapon_modes(
         """,
         (character_id,),
     ).fetchall()
+
+
+def load_character(connection: sqlite3.Connection, character_id: str) -> Character | None:
+    """Carrega uma ficha validada, ou None se o ID não existir."""
+    row = get_character(connection, character_id)
+    return None if row is None else Character.model_validate(dict(row))
+
+
+def list_characters(connection: sqlite3.Connection) -> list[Character]:
+    """Lista fichas validadas, em ordem estável por ID."""
+    rows = connection.execute("SELECT * FROM characters ORDER BY id").fetchall()
+    return [Character.model_validate(dict(row)) for row in rows]

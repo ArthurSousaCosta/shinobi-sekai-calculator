@@ -90,5 +90,6 @@ with closing(connect_database("database/shinobi_sekai.db")) as connection:
 
 Enquanto a ficha não for cadastrada, `character` será `None` e `modes` uma lista
 vazia. A consulta retorna dados da arma possuída e do modo (inclusive itens
-quebrados ou não equipados); não declara a ação legal. Os objetos do domínio e
-as validações de combate serão implementados em commits posteriores.
+quebrados ou não equipados); não declara a ação legal. Use `load_character` ou `list_characters` para obter modelos validados, conforme
+[Personagens](CHARACTERS.md). As validações de ações e combate serão implementadas
+em commits posteriores.

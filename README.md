@@ -6,8 +6,9 @@ necessárias para resolver confrontos entre os dois.
 
 ## Estado atual
 
-Fundação do projeto e esquema SQLite v1 disponíveis. As regras de combate,
-as fichas reais e a interface ainda não foram implementadas.
+Fundação do projeto, esquema SQLite v1 e modelos validados de personagem
+e estado de recursos disponíveis. Fichas reais são cadastradas manualmente;
+as regras de combate e a interface ainda não foram implementadas.
 
 ## Ambiente de desenvolvimento
 
@@ -37,6 +38,11 @@ python scripts/init_database.py
 O arquivo `database/shinobi_sekai.db` será criado e ignorado pelo Git. Uma nova
 execução valida o banco existente sem apagar nem reinserir dados. Consulte
 [SQLite](docs/SQLITE.md) para detalhes de administração e validação.
+
+## Personagens
+
+Após cadastrar fichas manualmente, execute `python scripts/show_characters.py`
+para conferir a leitura pelo domínio. Veja [Personagens](docs/CHARACTERS.md).
 
 ## Decisões do MVP
 
