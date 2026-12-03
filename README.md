@@ -6,8 +6,8 @@ necessárias para resolver confrontos entre os dois.
 
 ## Estado atual
 
-Fundação do projeto. O pacote Python e os testes de ambiente estão disponíveis;
-o esquema SQLite, as regras de combate e a interface ainda não foram implementados.
+Fundação do projeto e esquema SQLite v1 disponíveis. As regras de combate,
+as fichas reais e a interface ainda não foram implementadas.
 
 ## Ambiente de desenvolvimento
 
@@ -25,6 +25,18 @@ python -m ruff check .
 ```
 
 Se o ambiente virtual já existir, basta ativá-lo e seguir da instalação editável.
+
+## Banco de dados local
+
+Após instalar o projeto, execute na raiz do repositório:
+
+```bash
+python scripts/init_database.py
+```
+
+O arquivo `database/shinobi_sekai.db` será criado e ignorado pelo Git. Uma nova
+execução valida o banco existente sem apagar nem reinserir dados. Consulte
+[SQLite](docs/SQLITE.md) para detalhes de administração e validação.
 
 ## Decisões do MVP
 
