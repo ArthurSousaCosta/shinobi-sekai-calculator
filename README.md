@@ -6,9 +6,9 @@ necessárias para resolver confrontos entre os dois.
 
 ## Estado atual
 
-Fundação do projeto, esquema SQLite v1 e modelos validados de personagem
-e estado de recursos disponíveis. Fichas reais são cadastradas manualmente;
-as regras de combate e a interface ainda não foram implementadas.
+Fundação do projeto, SQLite v1, modelos de personagem e equipamentos,
+regras isoladas de armaduras e cadastro SQL manual inicial disponíveis.
+O motor de combate completo e a interface ainda não foram implementados.
 
 ## Ambiente de desenvolvimento
 
@@ -41,8 +41,19 @@ execução valida o banco existente sem apagar nem reinserir dados. Consulte
 
 ## Personagens
 
-Após cadastrar fichas manualmente, execute `python scripts/show_characters.py`
-para conferir a leitura pelo domínio. Veja [Personagens](docs/CHARACTERS.md).
+O cadastro manual inicial das fichas e equipamentos está em `database/data/`.
+Após inicializar o SQLite, aplique explicitamente o SQL e confira a leitura:
+
+```bash
+python scripts/load_mvp_data.py
+python scripts/show_characters.py
+python scripts/show_equipment.py --id takeshi
+python scripts/show_equipment.py --id sasame
+```
+
+A carga preserva fichas e inventários existentes e atualiza os campos oficiais
+dos itens e modos revisados. Veja [Personagens](docs/CHARACTERS.md)
+e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo.
 
 ## Decisões do MVP
 

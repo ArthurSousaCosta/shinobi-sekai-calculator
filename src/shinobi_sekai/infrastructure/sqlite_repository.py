@@ -3,6 +3,14 @@
 import sqlite3
 
 from shinobi_sekai.domain.character import Character
+from shinobi_sekai.domain.equipment import (
+    ArmorCategory,
+    ArmorProfile,
+    EquipmentState,
+    InventoryItem,
+    Item,
+    WeaponMode,
+)
 
 
 def get_character(connection: sqlite3.Connection, character_id: str) -> sqlite3.Row | None:
@@ -41,3 +49,55 @@ def list_characters(connection: sqlite3.Connection) -> list[Character]:
     """Lista fichas validadas, em ordem estável por ID."""
     rows = connection.execute("SELECT * FROM characters ORDER BY id").fetchall()
     return [Character.model_validate(dict(row)) for row in rows]
+
+
+def load_equipment_state(
+    connection: sqlite3.Connection, character_id: str
+) -> EquipmentState | None:
+    """Carrega inventário completo; None significa que a ficha não existe."""
+    if get_character(connection, character_id) is None:
+        return None
+    entries = connection.execute(
+        """
+        SELECT ci.id AS inventory_id, ci.character_id, ci.quantity,
+               ci.is_equipped, ci.is_destroyed, i.*, ap.defense_bonus,
+               ap.equipment_slot, ap.armor_class, ap.description AS armor_description
+        FROM character_items ci JOIN items i ON i.id = ci.item_id
+        LEFT JOIN armor_profiles ap ON ap.item_id = i.id
+        WHERE ci.character_id = ? ORDER BY ci.id
+        """, (character_id,),
+    ).fetchall()
+    modes = connection.execute(
+        """
+        SELECT wm.* FROM weapon_modes wm
+        WHERE EXISTS (SELECT 1 FROM character_items ci
+                      WHERE ci.item_id = wm.item_id AND ci.character_id = ?)
+        ORDER BY wm.id
+        """, (character_id,),
+    ).fetchall()
+    modes_by_item: dict[str, list[WeaponMode]] = {}
+    for row in modes:
+        mode = WeaponMode.model_validate(dict(row))
+        modes_by_item.setdefault(mode.item_id, []).append(mode)
+    inventory = []
+    for row in entries:
+        item = Item.model_validate({key: row[key] for key in Item.model_fields})
+        profile = None
+        if row["equipment_slot"] is not None:
+            profile = ArmorProfile(
+                item_id=item.id, defense_bonus=row["defense_bonus"],
+                equipment_slot=row["equipment_slot"], armor_class=row["armor_class"],
+                description=row["armor_description"],
+            )
+        inventory.append(InventoryItem(
+            id=row["inventory_id"], character_id=character_id, item=item,
+            quantity=row["quantity"], is_equipped=bool(row["is_equipped"]),
+            is_destroyed=bool(row["is_destroyed"]), armor=profile,
+            weapon_modes=tuple(modes_by_item.get(item.id, [])),
+        ))
+    return EquipmentState(character_id=character_id, items=tuple(inventory))
+
+
+def load_armor_categories(connection: sqlite3.Connection) -> tuple[ArmorCategory, ...]:
+    rows = connection.execute("SELECT * FROM armor_categories ORDER BY min_bd")
+    return tuple(ArmorCategory.model_validate(dict(row)) for row in rows)
