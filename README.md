@@ -80,3 +80,9 @@ Consulte [arquitetura](docs/ARCHITECTURE.md) e [escopo](docs/MVP1.md).
 Revisão 009: seleção determinística de status (automático ou limiar de 50%),
 alternância e fechamento de Sufocamento antes da Exaustão. Consulte
 [Status e debuffs](docs/STATUSES.md) para as regras e os pontos de integração.
+
+## Geração de FA (commit 010)
+
+O domínio `attack.py` combina ficha, arma, técnica, efeitos ativos e status.
+O resultado é parcial: anterior às interações elementais, precisão setorial e FD.
+Veja [Geração de FA](docs/ATTACK.md) para exemplos e limites.
