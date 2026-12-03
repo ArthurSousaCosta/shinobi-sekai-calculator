@@ -132,3 +132,11 @@ o dano. `resolve_sector_impact` admite `armor_damage_after_di_by_sector` para
 separar o dano sem adicional crítico usado na resistência. Sem esse argumento,
 mantém o comportamento anterior. O cálculo completo de crítico e DI ainda
 será implementado. Consulte [Status](STATUSES.md).
+
+## Integração do commit 013
+
+`domain/precision.py` aplica o fator de precisão antes do confronto e após
+a vantagem elemental. Alvo único/expansivo sem setor informado usa o torso.
+Área, Genjutsu e contra-ataque de alvo único à distância dirigido ao ataque
+opositor não recebem redutor. O multiplicador de dano setorial permanece
+exclusivo da fase posterior ao confronto. Veja [Precisão](PRECISION.md).

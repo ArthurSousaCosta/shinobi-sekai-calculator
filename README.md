@@ -103,3 +103,15 @@ oficial (PA original da técnica favorecida × 3, sem modificadores de custo). A
 Veja [Interações elementais](docs/ELEMENTAL.md) para API, exemplos, terminal e
 pendências. A imbuição não transfere natureza elemental ao ataque. O resolvedor
 ainda precisa determinar se as técnicas colidem.
+
+## Precisão setorial (commit 013)
+
+O domínio `precision.py` integra a FA gerada e a vantagem elemental aos
+fatores de precisão cadastrados em `sectors`. Distingue ataques de alvo
+único, expansivos, em área, contra-ataques à distância direcionados à
+ofensiva adversária e Genjutsu. Não altera o esquema SQLite v6.
+Consulte [Precisão setorial](docs/PRECISION.md) para API, exceções e limites.
+
+```bash
+python scripts/calculate_precision.py --fa 149 --kind expansive --sector head
+```
