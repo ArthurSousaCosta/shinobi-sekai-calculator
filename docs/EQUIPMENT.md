@@ -26,13 +26,15 @@ arredonda nem aplica defesa inconsciente. Cada parcela é comparada isoladamente
 com a resistência efetiva; `damage > resistance` destrói uma peça. Não acumular
 dano entre ataques ou entre os dois braços. A peça destruída deixa de contribuir
 para o BD nas próximas defesas. A regra usa o mapeamento fixo do esquema v1,
-pois o cadastro de setores será feito no commit 006. O compartilhamento da
+e a leitura dos setores no commit 006 valida o mapa persistido. O compartilhamento da
 proteção das pernas segue a hipótese simétrica documentada no commit 002.
 A função admite resistência efetiva temporária por ID de instância; isso não
 implementa automaticamente Kikousen ou qualquer outro jutsu.
 
-A definição da fase exata do dano usado para a destruição e o arredondamento
-em área seguem pendentes. Não generalizar a quebra de armadura para armas/escudos.
+Na revisão do commit 006, a staff confirmou a comparação após a Defesa
+Inconsciente. `resolve_sector_impact` usa o dano pós-DI arredondado antes
+do limite de PV restante. A função isolada `resolve_armor_damage` continua
+recebendo valores já apurados. Não generalizar a quebra para armas/escudos.
 
 ## Dados versionados e carga explícita
 
@@ -49,7 +51,7 @@ python scripts/show_equipment.py --id sasame
 ```
 
 `load_mvp_data.py` é uma carga explícita do SQL manual, não um scraper. Executa
-os três arquivos em uma transação. Insere IDs ausentes e pares personagem/item
+os arquivos SQL em uma transação, incluindo `sectors.sql` desde o commit 006. Insere IDs ausentes e pares personagem/item
 ausentes. A versão revisada atualiza somente os campos oficiais dos itens e
 modos conferidos nos novos catálogos (nome, resistência, descrição, fonte e,
 para modos, atributo/BA/tipo de dano). Não modifica fichas, quantidades ou
@@ -97,8 +99,8 @@ Referências: [Corte](https://www.shinobisekai.com.br/viewtopic.php?t=60),
   de empunhadura, selamento, munição, mão e acoplamento será fornecido pelo cenário.
 - Custos, alcance, PO, efeitos especiais, status, fórmula de FA/FD, restrições
   de uso e defesa ativa de escudos não estão implementados.
-- Os valores oficiais de setores e o mapeamento persistido continuam vazios
-  até o commit 006. A regra isolada de dano recebe setores por identificador.
+- O commit 006 cadastra os setores e o mapa persistido. Veja [Setores](SECTORS.md).
+  A regra isolada de dano continua recebendo setores por identificador.
 
 ## Exemplo de regra isolada
 

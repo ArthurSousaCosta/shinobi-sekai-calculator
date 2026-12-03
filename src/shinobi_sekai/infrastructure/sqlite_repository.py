@@ -11,6 +11,11 @@ from shinobi_sekai.domain.equipment import (
     Item,
     WeaponMode,
 )
+from shinobi_sekai.domain.sector import (
+    SectorProfile,
+    validate_sector_profiles,
+    validate_slot_mapping,
+)
 
 
 def get_character(connection: sqlite3.Connection, character_id: str) -> sqlite3.Row | None:
@@ -101,3 +106,15 @@ def load_equipment_state(
 def load_armor_categories(connection: sqlite3.Connection) -> tuple[ArmorCategory, ...]:
     rows = connection.execute("SELECT * FROM armor_categories ORDER BY min_bd")
     return tuple(ArmorCategory.model_validate(dict(row)) for row in rows)
+
+
+def load_sector_profiles(connection: sqlite3.Connection) -> tuple[SectorProfile, ...]:
+    """Carrega catálogo completo; falha explicitamente se a carga 006 não foi aplicada."""
+    rows = connection.execute("SELECT * FROM sectors ORDER BY id").fetchall()
+    profiles = tuple(SectorProfile.model_validate(dict(row)) for row in rows)
+    validate_sector_profiles(profiles)
+    mapping = connection.execute(
+        "SELECT sector_id, equipment_slot FROM armor_slot_sectors"
+    ).fetchall()
+    validate_slot_mapping({row["sector_id"]: row["equipment_slot"] for row in mapping})
+    return profiles

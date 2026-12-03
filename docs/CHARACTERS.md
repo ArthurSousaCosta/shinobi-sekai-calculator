@@ -16,9 +16,12 @@ valores fracionários e arredondamentos serão tratados quando as regras exigire
 Não usar `model_copy(update=...)` para alterar recursos, pois esse método do
 Pydantic não revalida o conteúdo. Nenhuma ação é resolvida por esses modelos.
 
-PA/PO, setores, inventário, jutsus, clãs, perícias, elementos, status e buffs
-serão acrescentados nos respectivos módulos. Não usar PV geral como substituto
-dos PVs setoriais, ainda não modelados. Não há alteração do esquema SQLite.
+PA/PO, jutsus, clãs, perícias, elementos, status e buffs serão acrescentados
+nos respectivos módulos. Inventário e setores têm snapshots independentes
+(veja [Equipamentos](EQUIPMENT.md) e [Setores](SECTORS.md)). Não usar PV geral
+como substituto dos PVs setoriais; `resolve_sector_impact` no commit 006
+revisado atualiza os dois snapshots pela perda setorial efetiva.
+Não há alteração do esquema SQLite.
 
 ## Cadastro manual
 

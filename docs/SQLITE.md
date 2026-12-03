@@ -1,10 +1,11 @@
 # SQLite — implementação v1 (commit 003)
 
 Baseado no [modelo aprovado](DATABASE.md). Os oito esquemas iniciais estão em
-`database/schema.sql`. Não há dados de fichas reais nem importação automática.
-`database/seed.sql` contém apenas as três categorias de armadura aprovadas.
-Os setores e o mapeamento de slots aguardam o cadastro manual de seus parâmetros
-validados; todos os demais registros são inseridos manualmente em commits futuros.
+`database/schema.sql`. Não há importação automática.
+`database/seed.sql` contém as três categorias de armadura aprovadas.
+Desde os commits 005 e 006, `database/data/` contém SQL manual de fichas,
+equipamentos, inventário, setores e slots. Execute `scripts/load_mvp_data.py`
+explicitamente para aplicar essa carga em um banco novo ou existente.
 
 ## Inicialização local
 
@@ -13,6 +14,7 @@ Na raiz do repositório, com o ambiente virtual ativo e o pacote instalado:
 ```bash
 python -m pip install -e ".[dev]"
 python scripts/init_database.py
+python scripts/load_mvp_data.py
 python -m pytest -q
 python -m ruff check .
 ```
@@ -25,6 +27,8 @@ outro caminho usando `--db <caminho>`. O DDL e o seed são aplicados em uma úni
 transação; falhas desfazem a criação. A segunda execução apenas valida o banco
 existente (versão, tabelas esperadas, FKs, integridade SQLite e faixas de BD).
 Ela não aplica alterações nos scripts SQL a um banco previamente inicializado.
+A carga explícita do MVP valida os seis setores e seus slots antes de confirmar
+a transação. Consulte [Setores](SECTORS.md).
 Não há migrações automáticas; mudanças futuras terão um procedimento explícito.
 Não apagar um banco com dados manuais sem backup e scripts que permitam restaurá-lo.
 

@@ -7,7 +7,9 @@ necessárias para resolver confrontos entre os dois.
 ## Estado atual
 
 Fundação do projeto, SQLite v1, modelos de personagem e equipamentos,
-regras isoladas de armaduras e cadastro SQL manual inicial disponíveis.
+regras isoladas de armaduras, setores corporais e cadastro SQL manual disponíveis.
+O commit 006 revisado inclui arredondamento oficial, dano em área com fatores
+setoriais e atualização conjunta dos PVs gerais e setoriais após a DI.
 O motor de combate completo e a interface ainda não foram implementados.
 
 ## Ambiente de desenvolvimento
@@ -49,11 +51,13 @@ python scripts/load_mvp_data.py
 python scripts/show_characters.py
 python scripts/show_equipment.py --id takeshi
 python scripts/show_equipment.py --id sasame
+python scripts/show_sectors.py --id takeshi
+python scripts/show_sectors.py --id sasame
 ```
 
 A carga preserva fichas e inventários existentes e atualiza os campos oficiais
 dos itens e modos revisados. Veja [Personagens](docs/CHARACTERS.md)
-e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo.
+e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo. Veja também [Setores](docs/SECTORS.md).
 
 ## Decisões do MVP
 

@@ -5,9 +5,10 @@ from contextlib import closing
 from pathlib import Path
 
 from shinobi_sekai.infrastructure.sqlite_database import connect_database, validate_database
+from shinobi_sekai.infrastructure.sqlite_repository import load_sector_profiles
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_FILES = ("characters.sql", "equipment_catalog.sql", "inventory.sql")
+DATA_FILES = ("characters.sql", "equipment_catalog.sql", "inventory.sql", "sectors.sql")
 
 
 def main() -> None:
@@ -25,6 +26,7 @@ def main() -> None:
         try:
             connection.executescript("BEGIN IMMEDIATE;\n" + scripts)
             validate_database(connection)
+            load_sector_profiles(connection)
             connection.commit()
         except BaseException:
             connection.rollback()

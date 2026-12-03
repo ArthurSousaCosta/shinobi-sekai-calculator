@@ -236,3 +236,11 @@ O primeiro cálculo de combate será um commit posterior. As regras oficiais, se
 - Natureza de Chakra: https://www.shinobisekai.com.br/viewtopic.php?t=10
 - Evolução de Personagens: https://www.shinobisekai.com.br/viewtopic.php?t=882
 - Fichas e imagens fornecidas pelo responsável do projeto (não incluídas neste repositório).
+
+## Revisão de regras — commit 006
+
+A staff confirmou o limite de dano excedente pelos PVs setoriais restantes,
+os fatores de todos os setores em ataques em área, a comparação da resistência
+após DI e o arredondamento com 0,5 para cima. Veja [Setores](SECTORS.md) para
+o contrato atualizado e os pontos de integração. O esquema v1 permanece igual;
+as observações de pendência anteriores sobre essas quatro regras são históricas.
