@@ -5,9 +5,9 @@
 O esquema original v1 (`database/schema.sql`) permanece intacto. A migração
 `database/migrations/002_jutsus.sql` cria seis tabelas, de forma aditiva:
 `jutsus`, `character_jutsus`, `traits`, `character_traits`, `elements` e
-`character_elements`. `init_database.py` cria v2 em banco vazio ou migra v1
-em transação, preservando registros; uma nova execução valida v2. Faça backup
-antes de migrar. `PRAGMA user_version` deve retornar 2.
+`character_elements`. Desde o commit 008, o inicializador cria ou migra para
+v3 em transação, preservando os registros v2. Faça backup antes de migrar.
+`PRAGMA user_version` deve retornar 3; veja [Efeitos](EFFECTS.md).
 
 `jutsus` contém metadados e um resumo textual das regras, não código executável.
 O catálogo contém categoria, rank (NULL para habilidade sem rank, como Sharingan),
@@ -21,7 +21,7 @@ distingue alcance fixo, ilimitado e não especificado. `hands_required` é NULL
 quando a ficha não indica um número explícito; não significa que não requer mãos.
 `area_tag` representa a presença da tag Área, não a decisão automática de dividir
 dano. `area_description` preserva a geometria textual; efeitos e condições serão
-estruturados no commit 008. `element_id` NULL não distingue técnica explicitamente
+estruturados no commit 008 (ver [Efeitos](EFFECTS.md)). `element_id` NULL não distingue técnica explicitamente
 não elemental de ausência de natureza declarada; validar antes de resolver interações.
 `character_elements` armazena pertinência às naturezas sem inferir sua ordem.
 
@@ -30,8 +30,8 @@ rejeita duas versões da mesma família numa ficha carregada. PKs/FKs e CHECKs
 validam referências e campos essenciais. Henge é compartilhado entre os personagens.
 `rules_status`: `sheet_snapshot` (fonte é ficha, não catálogo oficial validado),
 `source_conflict` (divergência que impede implementar a regra), `official`
-(conferido no catálogo oficial). Nenhuma técnica resolve
-FA, FD, custos variáveis, dano, condições, status ou efeitos nesta etapa.
+(conferido no catálogo oficial). O catálogo de técnicas isoladamente não resolve FA, FD ou dano.
+O commit 008 adiciona modificadores e requisitos parciais, sem resolver ações.
 
 ## Dados manuais
 
@@ -75,7 +75,7 @@ python -m ruff check .
 
 `load_character_abilities` carrega um snapshot validado, com tuplas imutáveis de
 Jutsu, Trait e Element, sem gravar no SQLite. As descrições não são interpretadas
-por `eval`, regex ou outro mecanismo automático. Futuras regras declarativas e
-handlers explícitos serão modelados separadamente. Em especial, BA de acerto,
+por `eval`, regex ou outro mecanismo automático. Regras declarativas são modeladas separadamente em `effects` e `conditions`;
+handlers explícitos serão acrescentados nos módulos de resolução. Em especial, BA de acerto,
 bônus de dano (Kikousen), bônus de esquiva (Hiraishin), multiplicadores de arma,
 concentração, manutenção e custos escalonados não são intercambiáveis.

@@ -4,7 +4,11 @@ import argparse
 from contextlib import closing
 from pathlib import Path
 
-from shinobi_sekai.infrastructure.sqlite_database import connect_database, initialize_database
+from shinobi_sekai.infrastructure.sqlite_database import (
+    SCHEMA_VERSION,
+    connect_database,
+    initialize_database,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,7 +23,8 @@ def main() -> None:
         previous = connection.execute("PRAGMA user_version").fetchone()[0]
         created = initialize_database(connection, ROOT / "database")
     message = "Banco criado" if created else (
-        "Banco migrado para v2" if previous == 1 else "Banco existente validado"
+        f"Banco migrado para v{SCHEMA_VERSION}"
+        if previous < SCHEMA_VERSION else "Banco existente validado"
     )
     print(f"{message}: {path}")
 

@@ -250,3 +250,13 @@ as observações de pendência anteriores sobre essas quatro regras são histór
 O esquema v1 permanece como base e a migração aditiva 002 cria os seis
 relacionamentos de técnicas, características e naturezas. O dicionário atual
 e as limitações das fontes estão em [JUTSUS.md](JUTSUS.md).
+
+
+## Implementação v3 — commit 008
+
+A migração aditiva `003_effects.sql` acrescenta `effects` e `conditions`.
+Cada efeito possui uma origem FK exclusiva (jutsu, item ou trait), escopo de
+ação ou fonte ativa, componente, operação, operando racional, parâmetro opcional,
+prioridade e descrição. As condições possuem PK (effect_id, ordinal) e valores
+esperados tipados. As regras não armazenam código executável. Consulte
+[Efeitos](EFFECTS.md) para a semântica das operações e limites.

@@ -1,10 +1,10 @@
-# SQLite — implementação v2 (commit 007)
+# SQLite — implementação v3 (commit 008)
 
 Baseado no [modelo aprovado](DATABASE.md). Os oito esquemas iniciais estão em
 `database/schema.sql`. Não há importação automática.
 `database/seed.sql` contém as três categorias de armadura aprovadas.
 Desde os commits 005 e 006, `database/data/` contém SQL manual de fichas,
-equipamentos, inventário, setores, slots e técnicas/habilidades. Execute `scripts/load_mvp_data.py`
+equipamentos, inventário, setores, slots, técnicas/habilidades e efeitos. Execute `scripts/load_mvp_data.py`
 explicitamente para aplicar essa carga em um banco novo ou existente.
 
 ## Inicialização local
@@ -30,9 +30,10 @@ Ela não aplica alterações nos scripts SQL a um banco previamente inicializado
 A carga explícita do MVP valida os seis setores e seus slots antes de confirmar
 a transação. Consulte [Setores](SECTORS.md).
 O commit 007 aplica a migração aditiva `database/migrations/002_jutsus.sql`
-ao executar o inicializador com um banco v1. Bancos novos recebem v1 e v2 em
-uma transação. Bancos v2 são apenas validados. Faça backup antes de migrar.
-Consulte [Jutsus](JUTSUS.md).
+ao executar o inicializador com um banco v1. O commit 008 adiciona
+`database/migrations/003_effects.sql`: bancos novos recebem v1/v2/v3 em uma
+transação; bancos v1/v2 são migrados e bancos v3 apenas validados. Faça backup.
+Consulte [Jutsus](JUTSUS.md) e [Efeitos](EFFECTS.md).
 Não apagar um banco com dados manuais sem backup e scripts que permitam restaurá-lo.
 
 ## DBeaver
@@ -45,7 +46,7 @@ No editor SQL, fora de uma transação, confira:
 ```sql
 PRAGMA foreign_keys = ON;
 PRAGMA foreign_keys; -- deve retornar 1
-PRAGMA user_version; -- deve retornar 2
+PRAGMA user_version; -- deve retornar 3
 PRAGMA integrity_check; -- deve retornar ok
 PRAGMA foreign_key_check; -- deve retornar zero linhas
 SELECT * FROM armor_categories ORDER BY min_bd;

@@ -3,16 +3,19 @@
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 V1_TABLES = frozenset({
     "characters", "items", "weapon_modes", "character_items", "sectors",
     "armor_profiles", "armor_slot_sectors", "armor_categories",
 })
 
-REQUIRED_TABLES = V1_TABLES | {
+V2_TABLES = V1_TABLES | {
     "elements", "traits", "jutsus", "character_jutsus", "character_traits",
     "character_elements",
 }
+
+
+REQUIRED_TABLES = V2_TABLES | {"effects", "conditions"}
 
 
 def connect_database(path: str | Path) -> sqlite3.Connection:
@@ -77,7 +80,7 @@ def validate_database(connection: sqlite3.Connection) -> None:
 
 
 def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> bool:
-    """Cria banco v2 ou migra v1 sem apagar dados; True apenas na criação."""
+    """Cria banco v3 ou migra v1/v2 sem apagar dados; True apenas na criação."""
     if connection.in_transaction:
         raise ValueError("Inicialização exige conexão sem transação aberta.")
     if connection.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
@@ -88,18 +91,23 @@ def initialize_database(connection: sqlite3.Connection, sql_directory: Path) -> 
     if version == SCHEMA_VERSION:
         validate_database(connection)
         return False
-    if version not in (0, 1) or (version == 0 and _tables(connection)):
+    if version not in (0, 1, 2) or (version == 0 and _tables(connection)):
         raise ValueError("Banco existente com esquema desconhecido; nenhuma alteração realizada.")
-    if version == 1:
-        _validate_tables(connection, V1_TABLES)
-    migration = (sql_directory / "migrations" / "002_jutsus.sql").read_text(encoding="utf-8")
-    scripts = [migration]
+    if version in (1, 2):
+        _validate_tables(connection, V1_TABLES if version == 1 else V2_TABLES)
+    scripts = []
     if version == 0:
-        scripts = [
+        scripts.extend([
             (sql_directory / "schema.sql").read_text(encoding="utf-8"),
             (sql_directory / "seed.sql").read_text(encoding="utf-8"),
-            migration,
-        ]
+        ])
+    if version < 2:
+        scripts.append(
+            (sql_directory / "migrations" / "002_jutsus.sql").read_text(encoding="utf-8")
+        )
+    scripts.append(
+        (sql_directory / "migrations" / "003_effects.sql").read_text(encoding="utf-8")
+    )
     try:
         connection.executescript("BEGIN IMMEDIATE;\n" + "\n".join(scripts))
         connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

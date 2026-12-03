@@ -1,8 +1,10 @@
 """Consultas iniciais; nenhuma regra de combate ou alteração de fichas."""
 
+import json
 import sqlite3
 
 from shinobi_sekai.domain.character import Character
+from shinobi_sekai.domain.effect import Condition, Effect
 from shinobi_sekai.domain.equipment import (
     ArmorCategory,
     ArmorProfile,
@@ -150,3 +152,18 @@ def load_character_abilities(
         traits=tuple(Trait.model_validate(dict(row)) for row in traits),
         elements=tuple(Element.model_validate(dict(row)) for row in elements),
     )
+
+
+def load_effects(connection: sqlite3.Connection) -> tuple[Effect, ...]:
+    """Carrega regras declarativas e valida condições; não executa descrições."""
+    conditions: dict[str, list[Condition]] = {}
+    for row in connection.execute("SELECT * FROM conditions ORDER BY effect_id, ordinal"):
+        condition = Condition(
+            fact_key=row["fact_key"], operator=row["operator"],
+            expected=json.loads(row["expected_json"]),
+        )
+        conditions.setdefault(row["effect_id"], []).append(condition)
+    rows = connection.execute("SELECT * FROM effects ORDER BY priority, id")
+    return tuple(Effect.model_validate({
+        **dict(row), "conditions": tuple(conditions.get(row["id"], [])),
+    }) for row in rows)
