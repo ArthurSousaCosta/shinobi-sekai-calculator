@@ -66,7 +66,7 @@ def test_initialization_is_non_destructive(tmp_path):
         connection.commit()
     with closing(connect_database(path)) as connection:
         assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 4
         assert not initialize_database(connection, SQL_DIR)
         assert get_character(connection, "test_a")["agility"] == 120
         assert connection.execute("SELECT count(*) FROM armor_categories").fetchone()[0] == 3
@@ -86,6 +86,9 @@ def test_failed_initialization_rolls_back(tmp_path):
         (SQL_DIR / "schema.sql").read_text(encoding="utf-8"), encoding="utf-8"
     )
     (tmp_path / "migrations").mkdir()
+    (tmp_path / "migrations" / "004_statuses.sql").write_bytes(
+        (SQL_DIR / "migrations" / "004_statuses.sql").read_bytes()
+    )
     (tmp_path / "migrations" / "003_effects.sql").write_bytes(
         (SQL_DIR / "migrations" / "003_effects.sql").read_bytes()
     )

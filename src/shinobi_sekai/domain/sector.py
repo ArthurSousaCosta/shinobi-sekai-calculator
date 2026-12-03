@@ -216,12 +216,14 @@ def resolve_sector_impact(
     *,
     character_state: CharacterState,
     damage_after_di_by_sector: Mapping[Sector, Amount],
+    armor_damage_after_di_by_sector: Mapping[Sector, Amount] | None = None,
     effective_resistance: Mapping[int, float] | None = None,
 ) -> SectorImpactResult:
     """Resolve uma fonte com dano por setor já ajustado e após DI.
 
     Usa o dano final arredondado, antes da saturação por PV setorial, para
     comparar a resistência. Só a perda setorial efetiva reduz o PV geral.
+    Para crítico, forneça também dano de armadura pós-DI sem o adicional crítico.
     Não calcula FA/FD, DI, críticos, status ou legalidade dos alvos.
     """
     if body.character.id != equipment.character_id or body.character != character_state.character:
@@ -229,9 +231,18 @@ def resolve_sector_impact(
     damage = {
         sector: round_half_up(value) for sector, value in damage_after_di_by_sector.items()
     }
+    armor_damage = damage if armor_damage_after_di_by_sector is None else {
+        sector: round_half_up(value) for sector, value in armor_damage_after_di_by_sector.items()
+    }
+    if set(armor_damage) != set(damage) or any(
+        value > damage[sector] for sector, value in armor_damage.items()
+    ):
+        raise ValueError(
+            "Dano de armadura deve corresponder aos setores e não superar o dano em PV."
+        )
     body_result = apply_sector_damage(body, damage)
     armor_result = resolve_armor_damage(
-        equipment, damage, effective_resistance=effective_resistance,
+        equipment, armor_damage, effective_resistance=effective_resistance,
     )
     lost = min(character_state.current_hp, int(body_result.total_sector_hp_lost))
     return SectorImpactResult(

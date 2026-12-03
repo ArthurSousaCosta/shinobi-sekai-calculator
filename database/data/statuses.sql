@@ -1,0 +1,57 @@
+-- Cadastro manual dos status oficiais e da tabela de debuffs setoriais.
+INSERT INTO statuses (id, name, kind, stacking, duration_turns, recovery, pa_penalty, attribute_multiplier, dodge_pa_floor, hp_flat, hp_percent, exhausted_hp_percent, sp_loss, rules_text, source_url)
+VALUES
+    ('fracture', 'Fratura', 'persistent', 'stack', NULL, 'medical', 1, 1, 0, 0, 0, NULL, 0, 'Uma fratura reduz 1 PA; osso escolhido pelo narrador; tratamento especializado.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('blindness', 'Cegueira', 'persistent', 'single', NULL, 'narrator', 0, 1, 0, 0, 0, NULL, 0, 'Sem visão; perda de bônus base conforme alcance e PO de início; armaduras/escudos preservados; ataque único/expansivo à distância impedido se já cego; orientação alternativa a critério do narrador.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('bleeding', 'Hemorragia', 'persistent', 'stack', NULL, 'medical', 0, 1, 0, 5, 0, NULL, 0, 'Perde 5 PV por ocorrência por turno; tratamento médico ou duração específica da fonte.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('knocked_down', 'Derrubado', 'persistent', 'single', NULL, 'stand', 0, 0.75, 2, 0, 0, NULL, 0, 'Levantar custa 1 PA; não atravessa grids; esquiva custa 2 PA; armas, itens e jutsus custam +1 PA e usam 75% dos bônus de atributo.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('burning', 'Em Chamas', 'persistent', 'single', NULL, 'narrator', 1, 1, 0, 5, 2, NULL, 0, 'Perde 1 PA e 2% + 5 PV por turno enquanto houver fogo; narrador determina extinção.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('suffocation', 'Sufocamento', 'persistent', 'single', NULL, 'release', 0, 1, 0, 0, 5, 20, 15, 'Perde 5% PV e 15 PS por turno; 20% PV quando exausto. Privação intencional inicia status após três turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('stunned', 'Atordoado', 'persistent', 'single', 1, 'turns', 3, 1, 0, 0, 0, NULL, 0, 'Perde 3 PA até próximo turno.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('paralyzed', 'Paralisado', 'persistent', 'single', NULL, 'release', 6, 1, 0, 0, 0, NULL, 0, 'Perde 6 PA; sem movimento muscular.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('immobilized', 'Imobilizado', 'persistent', 'single', NULL, 'release', 0, 1, 0, 0, 0, NULL, 0, 'Sem deslocamento; mãos restritas conforme membros presos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('surprised', 'Surpreendido', 'persistent', 'single', NULL, 'narrator', 0, 1, 0, 0, 0, NULL, 0, 'Sem esquiva ou bloqueio para ação surpreendente; DI e defesas já ativas.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('exhausted', 'Exausto', 'persistent', 'single', NULL, 'resources', 0, 0.5, 2, 0, 0, NULL, 0, 'PC ou PS zero ou torso zerado; atributos fornecem metade do bônus; esquiva custa 2 PA; movimento limitado.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('critical_hit', 'Golpe Crítico', 'event', 'single', NULL, 'event', 0, 1, 0, 0, 0, NULL, 0, 'Dano >= 70% da FA após precisão antes do fator setorial; dobra dano em PV, extra excluído da resistência; sem crítico em área.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13'),
+    ('interrupted', 'Interrompido', 'event', 'single', NULL, 'event', 0, 1, 0, 0, 0, NULL, 0, 'Anula ações de movimento e técnicas ativas quando aplicado; debuff setorial provoca interrupção.', 'https://www.shinobisekai.com.br/viewtopic.php?t=13')
+ON CONFLICT(id) DO NOTHING;
+
+INSERT INTO sector_debuffs (id, sector_id, threshold_percent, name, status_id, duration_turns, recovery, effect_kind, value, rules_text, source_url)
+VALUES
+    ('head_deafness', 'head', 50, 'Surdez Temporária', NULL, 3, 'turns', 'hearing', NULL, 'Não ouve.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('head_jaw', 'head', 60, 'Mandíbula Deslocada', NULL, NULL, 'reposition', 'speech', NULL, 'Não fala; reposicionar custa 2 PA.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('head_nose', 'head', 70, 'Nariz Quebrado', 'bleeding', 5, 'turns', 'status', NULL, 'Hemorragia por 5 turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('head_stun', 'head', 80, 'Atordoamento', 'stunned', 1, 'turns', 'status', NULL, 'Atordoado por 1 turno.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('head_brow', 'head', 90, 'Corte no Supercílio', NULL, 2, 'turns', 'pa_penalty', 1, 'Perde 1 PA por 2 turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('head_acute_pain', 'head', 100, 'Dor Aguda', NULL, NULL, 'combat_end', 'pa_penalty', 1, 'Perde 1 PA até fim do combate; acumula.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('torso_reflux', 'torso', 50, 'Refluxo', NULL, 1, 'turns', 'pa_penalty', 1, 'Perde 1 PA no turno atual.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('torso_respiratory', 'torso', 60, 'Insuficiência Respiratória', 'suffocation', 3, 'turns', 'status', NULL, 'Sufocamento por 3 turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('torso_internal_bleed', 'torso', 70, 'Hemorragia Interna', 'bleeding', NULL, 'medical', 'status', NULL, 'Hemorragia até tratamento médico.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('torso_arrhythmia', 'torso', 80, 'Arritmia Cardíaca', NULL, 1, 'turns', 'pa_penalty', 3, 'Perde 3 PA no turno atual.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('torso_rib', 'torso', 90, 'Costela Quebrada', NULL, NULL, 'medical', 'action_pa_extra', 1, 'Toda ação custa +1 PA até tratamento.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('torso_acute_pain', 'torso', 100, 'Dor Aguda', NULL, NULL, 'combat_end', 'pa_penalty', 1, 'Perde 1 PA até fim do combate; acumula.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_arm_cramp', 'left_arm', 50, 'Câimbra', NULL, 1, 'turns', 'interrupt_first', NULL, 'Primeira ação interrompida no turno atual.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_arm_dislocation', 'left_arm', 60, 'Ombro Deslocado', NULL, NULL, 'reposition', 'limb_unusable', NULL, 'Membro afetado inutilizável; reposicionar custa 2 PA.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_arm_broken_bone', 'left_arm', 70, 'Osso Quebrado', 'fracture', NULL, 'medical', 'status', NULL, 'Fratura até tratamento médico.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_arm_trauma', 'left_arm', 80, 'Trauma Muscular', NULL, 3, 'turns', 'action_pa_extra', 2, 'Ações com membro afetado custam +2 PA por 3 turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_arm_limitation', 'left_arm', 90, 'Limitação de Movimento', NULL, NULL, 'unspecified', 'action_pa_limit', 3, 'Não pode realizar ações com os braços/pernas que custem mais de 3 PA; duração não indicada.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_arm_acute_pain', 'left_arm', 100, 'Dor Aguda', NULL, NULL, 'combat_end', 'pa_penalty', 1, 'Perde 1 PA até fim do combate; acumula.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_arm_cramp', 'right_arm', 50, 'Câimbra', NULL, 1, 'turns', 'interrupt_first', NULL, 'Primeira ação interrompida no turno atual.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_arm_dislocation', 'right_arm', 60, 'Ombro Deslocado', NULL, NULL, 'reposition', 'limb_unusable', NULL, 'Membro afetado inutilizável; reposicionar custa 2 PA.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_arm_broken_bone', 'right_arm', 70, 'Osso Quebrado', 'fracture', NULL, 'medical', 'status', NULL, 'Fratura até tratamento médico.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_arm_trauma', 'right_arm', 80, 'Trauma Muscular', NULL, 3, 'turns', 'action_pa_extra', 2, 'Ações com membro afetado custam +2 PA por 3 turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_arm_limitation', 'right_arm', 90, 'Limitação de Movimento', NULL, NULL, 'unspecified', 'action_pa_limit', 3, 'Não pode realizar ações com os braços/pernas que custem mais de 3 PA; duração não indicada.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_arm_acute_pain', 'right_arm', 100, 'Dor Aguda', NULL, NULL, 'combat_end', 'pa_penalty', 1, 'Perde 1 PA até fim do combate; acumula.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_leg_cramp', 'left_leg', 50, 'Câimbra', NULL, 1, 'turns', 'interrupt_first', NULL, 'Primeira ação interrompida no turno atual.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_leg_dislocation', 'left_leg', 60, 'Joelho Deslocado', NULL, NULL, 'reposition', 'limb_unusable', NULL, 'Membro afetado inutilizável; reposicionar custa 2 PA.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_leg_broken_bone', 'left_leg', 70, 'Osso Quebrado', 'fracture', NULL, 'medical', 'status', NULL, 'Fratura até tratamento médico.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_leg_trauma', 'left_leg', 80, 'Trauma Muscular', NULL, 3, 'turns', 'action_pa_extra', 2, 'Ações com membro afetado custam +2 PA por 3 turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_leg_limitation', 'left_leg', 90, 'Limitação de Movimento', NULL, NULL, 'unspecified', 'action_pa_limit', 3, 'Não pode realizar ações com os braços/pernas que custem mais de 3 PA; duração não indicada.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('left_leg_acute_pain', 'left_leg', 100, 'Dor Aguda', NULL, NULL, 'combat_end', 'pa_penalty', 1, 'Perde 1 PA até fim do combate; acumula.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_leg_cramp', 'right_leg', 50, 'Câimbra', NULL, 1, 'turns', 'interrupt_first', NULL, 'Primeira ação interrompida no turno atual.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_leg_dislocation', 'right_leg', 60, 'Joelho Deslocado', NULL, NULL, 'reposition', 'limb_unusable', NULL, 'Membro afetado inutilizável; reposicionar custa 2 PA.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_leg_broken_bone', 'right_leg', 70, 'Osso Quebrado', 'fracture', NULL, 'medical', 'status', NULL, 'Fratura até tratamento médico.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_leg_trauma', 'right_leg', 80, 'Trauma Muscular', NULL, 3, 'turns', 'action_pa_extra', 2, 'Ações com membro afetado custam +2 PA por 3 turnos.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_leg_limitation', 'right_leg', 90, 'Limitação de Movimento', NULL, NULL, 'unspecified', 'action_pa_limit', 3, 'Não pode realizar ações com os braços/pernas que custem mais de 3 PA; duração não indicada.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14'),
+    ('right_leg_acute_pain', 'right_leg', 100, 'Dor Aguda', NULL, NULL, 'combat_end', 'pa_penalty', 1, 'Perde 1 PA até fim do combate; acumula.', 'https://www.shinobisekai.com.br/viewtopic.php?t=14')
+ON CONFLICT(id) DO NOTHING;

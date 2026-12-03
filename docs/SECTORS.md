@@ -123,3 +123,12 @@ A assinatura anterior de `resolve_sector_impact` (dois mapas de dano) foi
 substituída pela versão de mapa único pós-DI, para impedir divergência de fase.
 Os testes anteriores e os novos casos de arredondamento, área, dano excedente,
 PV geral e integração pós-DI foram executados em conjunto.
+
+
+## Integração do commit 009
+
+`apply_hit_debuffs` usa o resultado de perda setorial por fonte, sem reaplicar
+o dano. `resolve_sector_impact` admite `armor_damage_after_di_by_sector` para
+separar o dano sem adicional crítico usado na resistência. Sem esse argumento,
+mantém o comportamento anterior. O cálculo completo de crítico e DI ainda
+será implementado. Consulte [Status](STATUSES.md).

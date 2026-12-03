@@ -19,6 +19,7 @@ from shinobi_sekai.domain.sector import (
     validate_sector_profiles,
     validate_slot_mapping,
 )
+from shinobi_sekai.domain.status import DebuffProfile, StatusCatalog, StatusProfile
 
 
 def get_character(connection: sqlite3.Connection, character_id: str) -> sqlite3.Row | None:
@@ -167,3 +168,14 @@ def load_effects(connection: sqlite3.Connection) -> tuple[Effect, ...]:
     return tuple(Effect.model_validate({
         **dict(row), "conditions": tuple(conditions.get(row["id"], [])),
     }) for row in rows)
+
+
+def load_status_catalog(connection: sqlite3.Connection) -> StatusCatalog:
+    """Carrega as condições cadastradas, não os estados de combate."""
+    statuses = tuple(StatusProfile.model_validate(dict(row)) for row in connection.execute(
+        "SELECT * FROM statuses ORDER BY id"
+    ))
+    debuffs = tuple(DebuffProfile.model_validate(dict(row)) for row in connection.execute(
+        "SELECT * FROM sector_debuffs ORDER BY sector_id, threshold_percent"
+    ))
+    return StatusCatalog(statuses, debuffs)

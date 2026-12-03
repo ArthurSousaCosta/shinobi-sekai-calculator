@@ -9,12 +9,13 @@ from shinobi_sekai.infrastructure.sqlite_repository import (
     load_character_abilities,
     load_effects,
     load_sector_profiles,
+    load_status_catalog,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILES = (
     "characters.sql", "equipment_catalog.sql", "inventory.sql", "sectors.sql", "jutsus.sql",
-    "effects.sql",
+    "effects.sql", "statuses.sql",
 )
 
 
@@ -35,6 +36,7 @@ def main() -> None:
             validate_database(connection)
             load_sector_profiles(connection)
             load_effects(connection)
+            load_status_catalog(connection)
             for character_id in ("takeshi", "sasame"):
                 load_character_abilities(connection, character_id)
             connection.commit()

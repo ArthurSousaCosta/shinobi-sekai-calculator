@@ -260,3 +260,12 @@ ação ou fonte ativa, componente, operação, operando racional, parâmetro opc
 prioridade e descrição. As condições possuem PK (effect_id, ordinal) e valores
 esperados tipados. As regras não armazenam código executável. Consulte
 [Efeitos](EFFECTS.md) para a semântica das operações e limites.
+
+
+## Implementação do commit 009 — SQLite v4
+
+A migração `004_statuses.sql` cria `statuses` (catálogo de condições/eventos,
+parâmetros periódicos e recuperação) e `sector_debuffs` (FK de setor, limiar,
+efeito, eventual FK de status, duração e recuperação). A carga manual registra
+13 status e 36 pares setor/faixa. Condições ativas permanecem em memória.
+Veja [Status e debuffs](STATUSES.md) para contratos, hipóteses e pendências.

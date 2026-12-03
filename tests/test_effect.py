@@ -274,7 +274,7 @@ def test_migrate_v2_preserves_records():
         create_v2(db)
         before = [tuple(row) for row in db.execute("SELECT * FROM character_items ORDER BY id")]
         assert not initialize_database(db, SQL_DIR)
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
         load_data(db)
         assert db.execute("SELECT agility FROM characters WHERE id='takeshi'").fetchone()[0] == 121
         assert before == [tuple(row) for row in db.execute(
@@ -287,6 +287,9 @@ def test_migrate_v2_preserves_records():
 def test_v2_rollback(tmp_path):
     migrations = tmp_path / "migrations"
     migrations.mkdir()
+    (migrations / "004_statuses.sql").write_bytes(
+        (SQL_DIR / "migrations" / "004_statuses.sql").read_bytes()
+    )
     sql = (SQL_DIR / "migrations" / "003_effects.sql").read_text(encoding="utf-8")
     (migrations / "003_effects.sql").write_text(sql + "\nINVALID SQL;", encoding="utf-8")
     with closing(connect_database(":memory:")) as db:

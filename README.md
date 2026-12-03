@@ -6,13 +6,14 @@ necessárias para resolver confrontos entre os dois.
 
 ## Estado atual
 
-Fundação do projeto, SQLite v3, modelos de personagem e equipamentos,
+Fundação do projeto, SQLite v4, modelos de personagem e equipamentos,
 regras isoladas de armaduras, setores corporais e cadastro SQL manual disponíveis.
 O commit 006 revisado inclui arredondamento oficial, dano em área com fatores
 setoriais e atualização conjunta dos PVs gerais e setoriais após a DI.
 O commit 007 inclui catálogo de técnicas, características e naturezas, com
 Raikou Kenka unificado e cinco técnicas verificadas no catálogo oficial.
 O commit 008 inclui regras declarativas e condições com log por componente.
+O commit 009 inclui status, debuffs e snapshots de condições temporárias.
 O motor de combate completo e a interface ainda não foram implementados.
 
 ## Ambiente de desenvolvimento
@@ -41,7 +42,7 @@ python scripts/init_database.py
 ```
 
 O arquivo `database/shinobi_sekai.db` será criado e ignorado pelo Git. Uma nova
-execução migra v1/v2 para v3 ou valida v3 sem apagar dados. Consulte
+execução migra v1/v2/v3 para v4 ou valida v4 sem apagar dados. Consulte
 [SQLite](docs/SQLITE.md) para detalhes de administração e validação.
 
 ## Personagens
@@ -59,11 +60,12 @@ python scripts/show_sectors.py --id sasame
 python scripts/show_jutsus.py --id takeshi
 python scripts/show_jutsus.py --id sasame
 python scripts/show_effects.py --jutsu tensaigiri
+python scripts/show_statuses.py
 ```
 
 A carga preserva fichas e inventários existentes e atualiza os campos oficiais
 dos itens, modos e técnicas verificadas; consolida os IDs provisórios de Raikou Kenka. Veja [Personagens](docs/CHARACTERS.md)
-e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo. Veja também [Setores](docs/SECTORS.md) e [Jutsus](docs/JUTSUS.md). Consulte também [Efeitos](docs/EFFECTS.md).
+e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo. Veja também [Setores](docs/SECTORS.md) e [Jutsus](docs/JUTSUS.md). Consulte também [Efeitos](docs/EFFECTS.md) e [Status](docs/STATUSES.md).
 
 ## Decisões do MVP
 
@@ -74,3 +76,7 @@ e [Equipamentos](docs/EQUIPMENT.md), inclusive as pendências do catálogo. Veja
 - Regras não implementadas deverão ser explicitamente sinalizadas.
 
 Consulte [arquitetura](docs/ARCHITECTURE.md) e [escopo](docs/MVP1.md).
+
+Revisão 009: seleção determinística de status (automático ou limiar de 50%),
+alternância e fechamento de Sufocamento antes da Exaustão. Consulte
+[Status e debuffs](docs/STATUSES.md) para as regras e os pontos de integração.
