@@ -68,7 +68,7 @@ FA 54, um bônus elemental +3 produz 57 e, para um setor cabeça, 28,5 → 29.
 Este segundo exemplo isola a ordem das operações, não determina se duas
 trajetórias reais de técnicas colidem.
 
-A integração preserva `damage_bonus` inalterado (ex.: +50 do Kikousen) e
+A integração preserva `damage_bonus` inalterado (em técnicas com bônus exclusivo de dano) e
 `damage_force=None` para acerto exclusivo/Genjutsu. Se a FA tem uma parcela
 apta a causar dano separada do bônus exclusivo de acerto, aplicamos a essa
 parcela o bônus elemental e a mesma precisão, sem somar bônus de acerto.

@@ -84,11 +84,11 @@ def test_ninjutsu(db, character, jutsu, expected):
     assert result.fa == result.damage_force == expected
 
 
-def test_kikousen_separates_damage(db):
+def test_kikousen_attack_bonus(db):
     result = attack(db, "sasame", AttackRequest("jutsu", jutsu_id="kikousen",
                     facts={"caster_in_ionic_area": False}))
-    assert result.fa == 100
-    assert result.damage_bonus == 50
+    assert result.fa == result.damage_force == 150
+    assert result.damage_bonus == 0
 
 
 @pytest.mark.parametrize("active,expected", [(frozenset(), 71), (frozenset({"sharingan"}), 75)])

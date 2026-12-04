@@ -101,7 +101,7 @@ python scripts/calculate_fa.py --id sasame --jutsu kikousen --no-ionic-area
 python scripts/calculate_fa.py --id sasame --jutsu koku_angyou --distance 2
 ```
 
-Resultado nas fichas originais: 120, 149, 100 (mais 50 de bônus de dano) e
+Resultado nas fichas originais: 120, 149, 150 (inclui +50 BA, confirmado no commit 015) e
 86 respectivamente. Com `--active tsubasa_keshin --melee --moved-grids 3`
 acrescentado ao segundo comando, a FA numérica é 156; isso pressupõe contexto
 válido, não valida a quantidade de PA/PO disponível para o deslocamento.

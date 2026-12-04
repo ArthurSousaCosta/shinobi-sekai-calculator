@@ -25,7 +25,7 @@ VALUES
     ('kagami', 'kagami', 'Kagami', 'B', 'genjutsu', NULL, 'aura', 2, 30, 0, 0, NULL, NULL, NULL, NULL, 1, 2, 'fixed', NULL, 0, 0, NULL, 'BA +15; visão; interrompe/cessa jutsus de concentração; PC adicional igual ao custo de criação (PC ou PS) das técnicas anuladas.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=52'),
     ('seiryudan', 'seiryudan', 'Seiryudan', 'C', 'ninjutsu', 'katon', 'main', 2, 20, 0, 0, NULL, NULL, NULL, NULL, 0, 3, 'fixed', '1 grid', 0, 0, NULL, 'FA de acerto = atributo principal / 2; Cegueira por 1 turno.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=52'),
     ('housenka', 'housenka', 'Housenka', 'C', 'ninjutsu', 'katon', 'agility', 1, 10, 0, 0, NULL, NULL, NULL, NULL, 1, 5, 'fixed', 'Esfera de diâmetro 40 cm', 0, 0, NULL, 'FA = AGI / 2 + 4; cada disparo consecutivo triplica custo anterior de PC; pode causar Em Chamas.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=52'),
-    ('kikousen', 'kikousen', 'Kikousen', 'S', 'ninjutsu', 'katon', 'aura', 4, 110, 0, 0, NULL, NULL, NULL, NULL, 0, 6, 'fixed', NULL, 0, 0, 2, 'Bônus de DANO +50, não BA; área de instabilidade iônica raio 3 grids por 3 turnos durante execução; resistência de não orgânicos na área reduzida 50% se alvejados pela técnica; acerto imediato ao terminar; não reutilizar em área instável.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=487'),
+    ('kikousen', 'kikousen', 'Kikousen', 'S', 'ninjutsu', 'katon', 'aura', 4, 110, 0, 0, NULL, NULL, NULL, NULL, 0, 6, 'fixed', NULL, 0, 0, 2, 'Bônus de Ataque +50 (confirmado pela staff no commit 015); área de instabilidade iônica raio 3 grids por 3 turnos durante execução; resistência de não orgânicos na área reduzida 50% se alvejados pela técnica; acerto imediato ao terminar; não reutilizar em área instável.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=487'),
     ('koku_angyou', 'koku_angyou', 'Koku Angyou', 'A', 'genjutsu', NULL, 'aura', 3, 50, 0, 0, NULL, NULL, NULL, NULL, 0, 2, 'fixed', NULL, 0, 1, NULL, 'BA +15 apenas acerto; Cegueira por 3 turnos; visão.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=487'),
     ('gensei', 'gensei', 'Gensei', 'B', 'genjutsu', NULL, 'aura', 2, 60, 0, 0, NULL, NULL, NULL, NULL, 0, 2, 'fixed', NULL, 0, 0, NULL, 'BA +0 apenas acerto; visão; início de turno oculto; dura até fim do turno; altera narração pública/oculta; falha revela turno e permite correção do oponente.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=487'),
     ('zukkoku', 'zukkoku', 'Zukkoku', 'B', 'ninjutsu', 'katon', 'aura', 4, 110, 0, 0, NULL, NULL, NULL, NULL, 0, 0, 'fixed', 'Cilindro altura 2 grids, raio 5 grids', 1, 0, NULL, 'BA +25; expansão de 2 grids/PO; diferença FA-FD >=20 arrasta 3 grids; pode causar Em Chamas.', 'sheet_snapshot', 'https://www.shinobisekai.com.br/viewtopic.php?t=487'),
@@ -152,3 +152,9 @@ VALUES
     ('sasame', 'fuuton')
 ON CONFLICT(character_id,element_id) DO NOTHING;
 
+
+-- Commit 015: correção confirmada pela staff, inclusive em bancos existentes.
+-- Substitui somente a descrição anterior conhecida, preservando o restante.
+UPDATE jutsus SET rules_text = replace(rules_text, 'Bônus de DANO +50, não BA',
+    'Bônus de Ataque +50 (confirmado pela staff no commit 015)')
+WHERE id = 'kikousen' AND instr(rules_text, 'Bônus de DANO +50, não BA') > 0;

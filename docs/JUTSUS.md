@@ -77,5 +77,5 @@ python -m ruff check .
 Jutsu, Trait e Element, sem gravar no SQLite. As descrições não são interpretadas
 por `eval`, regex ou outro mecanismo automático. Regras declarativas são modeladas separadamente em `effects` e `conditions`;
 handlers explícitos serão acrescentados nos módulos de resolução. Em especial, BA de acerto,
-bônus de dano (Kikousen), bônus de esquiva (Hiraishin), multiplicadores de arma,
+BA +50 (Kikousen, corrigido no commit 015), bônus de esquiva (Hiraishin), multiplicadores de arma,
 concentração, manutenção e custos escalonados não são intercambiáveis.

@@ -18,7 +18,8 @@ anteriores. Faça backup e execute `init_database.py` para migrar v2 → v3;
 bancos vazios recebem v1, v2 e v3 em uma transação. O inicializador também migra
 v1 diretamente. Depois execute `load_mvp_data.py` para carregar `effects.sql`.
 A carga insere IDs/condições ausentes; não sobrescreve edições em efeitos
-existentes, exceto notas antigas conhecidas corrigidas explicitamente na revisão 008. Para balancear uma regra ou remover uma condição, use SQL explícito
+existentes, exceto correções direcionadas conhecidas nas revisões 008 e 015. Na revisão
+015, `kikousen_damage` mantém o ID histórico e passa a `attack_bonus` +50. Para balancear uma regra ou remover uma condição, use SQL explícito
 versionado e aplique a alteração ao banco local. Não use INSERT OR REPLACE.
 
 | Tabela | Campos principais |

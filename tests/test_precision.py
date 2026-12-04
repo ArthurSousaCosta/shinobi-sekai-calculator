@@ -164,15 +164,20 @@ def test_counter_keeps_full_adjusted_fa(db, profiles):
     assert result.fa == 57 and not result.precision.targets_character
 
 
-def test_damage_bonus_not_multiplied(db, profiles):
+def test_damage_bonus_not_multiplied(profiles):
+    attack = make_attack(100, 100, damage_bonus=Fraction(50))
+    result = resolve_attack_precision(attack, profiles, PrecisionRequest("single", "head"))
+    assert result.damage_bonus == 50
+    assert result.fa == result.damage_force == 50
+
+
+def test_kikousen_attack_bonus_receives_precision(db, profiles):
     attack = attack_from_db(db, "sasame", AttackRequest(
         "jutsu", jutsu_id="kikousen", facts={"caster_in_ionic_area": False},
     ))
-    kind = "area" if attack.area_tag else "single"
-    request = PrecisionRequest(kind, None if attack.area_tag else "head")
-    result = resolve_attack_precision(attack, profiles, request)
-    assert result.damage_bonus == 50
-    assert result.fa == (100 if attack.area_tag else 50)
+    result = resolve_attack_precision(attack, profiles, PrecisionRequest("single", "head"))
+    assert result.damage_bonus == 0
+    assert result.fa == result.damage_force == 75
 
 
 def test_hit_only_does_not_create_damage(profiles):

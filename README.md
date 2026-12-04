@@ -128,3 +128,18 @@ Não aplica quebra ao inventário, dano final ou DI. SQLite permanece v6. Consul
 ```bash
 python scripts/calculate_contest.py defense --fa 120 --fd 80 --defense-kind block
 ```
+
+## Golpe Crítico (commit 015)
+
+O domínio `critical.py` avalia o limiar exato de 70% da FA após precisão
+sobre o dano residual de uma única fonte, antes do fator setorial e da DI.
+Separa o adicional crítico do dano usado para resistência. Não concede
+crítico em área ou em contra-ataque dirigido somente à ofensiva adversária.
+Consulte [Golpe Crítico](docs/CRITICAL.md) para API, limites e exemplos.
+SQLite permanece v6. A revisão corrige Kikousen para +50 BA e exclui bônus
+exclusivos de dano do limiar e da duplicação do crítico. Execute novamente
+`python scripts/load_mvp_data.py` para atualizar o cadastro existente.
+
+```bash
+python scripts/calculate_critical.py --fa 50 --fd 15
+```

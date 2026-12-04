@@ -20,7 +20,7 @@ INSERT INTO effects (id,jutsu_id,scope,component,operation,value,parameter,prior
  ('housenka_attribute','housenka','action','attribute','multiply','1/2',NULL,100,'Metade da AGI.'),
  ('housenka_ba','housenka','action','attack_bonus','add','4',NULL,100,'BA +4.'),
  ('housenka_cp','housenka','action','cp_cost','power','3','prior_consecutive_shots',100,'Cada novo disparo triplica o custo anterior.'),
- ('kikousen_damage','kikousen','action','damage_bonus','add','50',NULL,100,'Bônus de dano, não BA.'),
+ ('kikousen_damage','kikousen','action','attack_bonus','add','50',NULL,100,'BA +50 confirmado pela staff no commit 015.'),
  ('kikousen_resistance','kikousen','action','effective_resistance','multiply','1/2',NULL,100,'Resistência de não orgânico alvejado dentro da área instável.'),
  ('kikousen_travel','kikousen','action','travel_po','set','0',NULL,100,'Acerto imediatamente ao concluir execução.'),
  ('hiraishin_dodge','hiraishin','action','dodge_bonus','add','60',NULL,100,'Bônus de esquiva +60.'),
@@ -94,7 +94,7 @@ INSERT INTO effects (id,jutsu_id,scope,component,operation,note) VALUES
  ('kagami_pending','kagami','action','manual','pending','Cancelar concentração, custo adicional por criação anulada, visão.'),
  ('seiryudan_pending','seiryudan','action','manual','pending','FA apenas para acerto, atributo principal, área e Cegueira por 1 turno.'),
  ('housenka_pending','housenka','action','manual','pending','Sequência de disparos, viabilidade de custos e Em Chamas.'),
- ('kikousen_pending','kikousen','action','manual','pending','Criar zona iônica 3 grids/3 turnos, dano após acerto, temporização e restrição de uso.'),
+ ('kikousen_pending','kikousen','action','manual','pending','Criar zona iônica 3 grids/3 turnos, temporização e restrição de uso.'),
  ('hiraishin_pending','hiraishin','action','manual','pending','Teleportar a selo válido, limite de selos, contato e esquiva comum quando aplicável.'),
  ('koku_angyou_pending','koku_angyou','action','manual','pending','Acerto de genjutsu, visão, Cegueira por 3 turnos e concentração.'),
  ('shoushagan_pending','shoushagan','action','manual','pending','Cópia facial e término por dano de cabeça >=1.'),
@@ -137,3 +137,13 @@ UPDATE effects SET note = 'Contabilizar usos anteriores na missão, validar recu
 WHERE id = 'shiranui_pending' AND note = 'Dobrar custos por utilização na missão: confirmar indexação da primeira; avanço e Em Chamas.';
 UPDATE effects SET note = 'Imbuição, elemento, manutenção e Em Chamas; BA adicional separado do multiplicador de Tensaigiri.'
 WHERE id IN ('seiryuken_pending','seiryuken_pending_activation') AND note = 'Imbuição, elemento, manutenção, interação com multiplicador de BA e Em Chamas.';
+
+-- Commit 015: manter o ID histórico para corrigir bancos já carregados
+-- sem duplicar o efeito nem quebrar referências existentes.
+UPDATE effects SET component = 'attack_bonus', value = '50',
+    note = 'BA +50 confirmado pela staff no commit 015.'
+WHERE id = 'kikousen_damage' AND jutsu_id = 'kikousen'
+    AND component = 'damage_bonus' AND operation = 'add' AND scope = 'action';
+UPDATE effects SET note = 'Criar zona iônica 3 grids/3 turnos, temporização e restrição de uso.'
+WHERE id = 'kikousen_pending'
+    AND note = 'Criar zona iônica 3 grids/3 turnos, dano após acerto, temporização e restrição de uso.';

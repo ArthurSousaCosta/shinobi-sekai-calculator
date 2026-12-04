@@ -120,10 +120,10 @@ def test_kamui_pa_per_source_not_activation(rules):
     assert apply(rules, 4, "pa_cost", "kamui", mode="intangible").value == 4
 
 
-def test_kikousen_bonus_damage_not_fa(rules):
+def test_kikousen_attack_bonus_not_damage(rules):
     assert apply(rules, 100, "total_fa", "kikousen").value == 100
-    assert apply(rules, 0, "attack_bonus", "kikousen").value == 0
-    assert apply(rules, 0, "damage_bonus", "kikousen").value == 50
+    assert apply(rules, 0, "attack_bonus", "kikousen").value == 50
+    assert apply(rules, 0, "damage_bonus", "kikousen").value == 0
     assert apply(rules, 6, "travel_po", "kikousen").value == 0
 
 
@@ -346,6 +346,28 @@ def test_revision_updates_old_notes_and_preserves_manual_edits(db):
     assert apply(load_effects(db), 65, "cp_cost", "shiranui", prior_mission_uses=2).value == 260
     assert "confirmar indexação" not in db.execute(
         "SELECT note FROM effects WHERE id='shiranui_pending'"
+    ).fetchone()[0]
+    assert db.execute(
+        "SELECT note FROM effects WHERE id='bow_pending'"
+    ).fetchone()[0] == "Nota manual"
+    before = db.total_changes
+    load_data(db)
+    assert db.total_changes == before
+
+
+def test_kikousen_catalog_correction_on_existing_database(db):
+    db.execute("UPDATE effects SET component='damage_bonus', note='Bônus de dano, não BA.' "
+               "WHERE id='kikousen_damage'")
+    db.execute("UPDATE jutsus SET rules_text='Bônus de DANO +50, não BA' WHERE id='kikousen'")
+    db.execute("UPDATE effects SET note='Nota manual' WHERE id='bow_pending'")
+    db.commit()
+    load_data(db)
+    rules = load_effects(db)
+    assert apply(rules, 0, "attack_bonus", "kikousen").value == 50
+    assert apply(rules, 0, "damage_bonus", "kikousen").value == 0
+    assert db.execute("SELECT count(*) FROM effects WHERE id='kikousen_damage'").fetchone()[0] == 1
+    assert "Bônus de Ataque +50" in db.execute(
+        "SELECT rules_text FROM jutsus WHERE id='kikousen'"
     ).fetchone()[0]
     assert db.execute(
         "SELECT note FROM effects WHERE id='bow_pending'"

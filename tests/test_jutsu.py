@@ -203,11 +203,11 @@ def test_metadata_distinguishes_costs_and_concentration(db):
     assert techniques["tensaigiri"].cp_cost == 40
 
 
-def test_unlimited_range_and_damage_bonus(db):
+def test_unlimited_range_and_attack_bonus(db):
     techniques = {j.id: j for j in load_character_abilities(db, "sasame").jutsus}
     assert techniques["hiraishin"].range_kind == "unlimited"
     assert techniques["hiraishin"].range_grids is None
-    assert "DANO +50, não BA" in techniques["kikousen"].rules_text
+    assert "Bônus de Ataque +50" in techniques["kikousen"].rules_text
     assert techniques["chakra_loan"].maintenance_pa == 2
 
 

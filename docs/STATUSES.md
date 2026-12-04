@@ -66,9 +66,13 @@ A regra do tópico Status exclui o adicional crítico da verificação de
 resistência do equipamento. `resolve_sector_impact` agora recebe opcionalmente
 `armor_damage_after_di_by_sector`, com as mesmas chaves setoriais do dano em PV.
 Fornecer o dano de armadura já após DI, sem adicional crítico. Sem o argumento,
-usa-se o dano comum, mantendo compatibilidade com o commit 006. O cálculo de
-crítico (limiar 70%, dobrar dano, exclusão de área e cronologia) permanece
-pendente; nenhum status crítico é inserido como condição ativa.
+usa-se o dano comum, mantendo compatibilidade com o commit 006. O commit 015
+implementa o limiar de 70%, duplicação apenas da FA residual apta a causar
+dano e exclusão de área em `critical.py`. Bônus exclusivos de dano não
+contam para o limiar nem para a duplicação.
+Consulte [Golpe Crítico](CRITICAL.md). Nenhum status crítico é inserido como
+condição ativa; fator setorial, DI e aplicação das consequências permanecem
+separados.
 
 ## Aplicação de status próprios de uma arma ou técnica
 
