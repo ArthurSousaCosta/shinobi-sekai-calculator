@@ -143,3 +143,16 @@ exclusivos de dano do limiar e da duplicação do crítico. Execute novamente
 ```bash
 python scripts/calculate_critical.py --fa 50 --fd 15
 ```
+
+## Dano setorial (commit 016)
+
+O domínio `damage.py` integra precisão e Golpe Crítico aos fatores de dano
+cadastrados em `sectors`. Separa dano para PVs e para resistência, divide
+área entre os seis setores com parcelas exatas e arredonda após o fator.
+Não aplica DI, perda de PVs, quebra ou status. SQLite permanece v6.
+Consulte [Dano setorial](docs/DAMAGE.md) para API, exemplos e limites.
+
+```bash
+python scripts/calculate_damage.py --fa 50 --fd 15 --sector head
+python scripts/calculate_damage.py --fa 100 --kind area
+```

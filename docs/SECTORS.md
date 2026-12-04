@@ -140,3 +140,10 @@ a vantagem elemental. Alvo único/expansivo sem setor informado usa o torso.
 Área, Genjutsu e contra-ataque de alvo único à distância dirigido ao ataque
 opositor não recebem redutor. O multiplicador de dano setorial permanece
 exclusivo da fase posterior ao confronto. Veja [Precisão](PRECISION.md).
+
+## Integração do commit 016
+
+`domain/damage.py` usa o resultado de `critical.py` para preparar dois mapas
+pré-DI (PV e resistência), reutilizando os fatores e a divisão exata deste
+módulo. Não aplique esses mapas diretamente em `resolve_sector_impact` antes
+da DI. Consulte [Dano setorial](DAMAGE.md). O esquema permanece v6.
