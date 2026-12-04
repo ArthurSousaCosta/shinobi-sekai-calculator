@@ -115,3 +115,16 @@ Consulte [Precisão setorial](docs/PRECISION.md) para API, exceções e limites.
 ```bash
 python scripts/calculate_precision.py --fa 149 --kind expansive --sector head
 ```
+
+## Confronto FA × FA/FD (commit 014)
+
+O domínio `contest.py` compara forças após interação elemental e precisão.
+Distingue colisão assimétrica de alvo único contra área, contra-ataques à
+ofensiva adversária, FD ativa e defesa de Genjutsu (FA > FD inclusive na
+manutenção). Sinaliza quebra de bloqueador sem descontar resistência do dano.
+Não aplica quebra ao inventário, dano final ou DI. SQLite permanece v6. Consulte
+[Confronto](docs/CONTEST.md) para API, exemplos e pendências.
+
+```bash
+python scripts/calculate_contest.py defense --fa 120 --fd 80 --defense-kind block
+```
